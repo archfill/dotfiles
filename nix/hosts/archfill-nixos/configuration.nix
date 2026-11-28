@@ -213,7 +213,6 @@ in
     jdk21
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     llamaCppCuda
-    nextcloud-client
     vscode
     zed-editor
     pciutils

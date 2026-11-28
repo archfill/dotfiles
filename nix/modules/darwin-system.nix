@@ -119,7 +119,7 @@ in
       "google-drive"
       "cryptomator"        # Google Drive 上の vault をクライアント側で暗号化。
                            # macOS 26 では FUSE-T のマウントが失敗するため WebDAV (AppleScript) で使う
-      "nextcloud"
+      # OpenCloud Desktop は cask を使わず、仮想ファイル対応の自前ビルド (~/git/opencloud-desktop) を使う
       "cleanmymac"
       # リモート / オーディオ
       "chrome-remote-desktop-host"  # 他端末からこの Mac を操作する (初回設定は手動)
