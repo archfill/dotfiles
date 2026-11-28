@@ -71,4 +71,28 @@ in
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/asimov.err.log";
     };
   };
+
+  # doze: Forgejo の待ちの job (label mac-arm64) を見て、あるときだけ Colima の `ci` の VM を
+  # 起こして 1 job ずつ流す常駐 (archfill/doze)。本体は `cargo install` で ~/.cargo/bin に置く。
+  # 設定は ~/.config/doze/config.toml、Forgejo の token は Keychain (service doze)。
+  # colima・docker・caffeinate・security を PATH から探す。
+  launchd.agents."doze" = {
+    enable = true;
+    config = {
+      Label = "com.archfill.doze";
+      ProgramArguments = [
+        "${config.home.homeDirectory}/.cargo/bin/doze"
+        "run"
+      ];
+      EnvironmentVariables = {
+        PATH = "/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+        HOME = config.home.homeDirectory;
+      };
+      RunAtLoad = true;
+      KeepAlive = true;
+      ProcessType = "Background";
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/doze.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/doze.log";
+    };
+  };
 }
