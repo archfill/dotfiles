@@ -25,8 +25,8 @@ let
       hash = "sha256-i19nsk8syaQ0HY4ut/Z+MijX1kftBHUqT5MvcTPlqwg=";
     };
     "x86_64-linux" = {
-      version = "1.0.92";
-      hash = "sha256-rdTSAdvywL1gd6Nv61WnaTneMLrkjbsG8WsjB9OM6ss=";
+      version = "1.0.98";
+      hash = "sha256-YOmumvvg8G7RVId1k6MaJkYLa8YTdOurHsEAkmHFsKo=";
     };
     "aarch64-linux" = {
       version = "1.0.62";
