@@ -14,7 +14,7 @@
 let
   repo = "/home/archfill/git/strata";
   sizes = [ "iq3_s" "gyro_m" "qwen4_mlfix" "qwen4_abl" ];
-  limits = { iq3_s = "61G"; gyro_m = "57G"; qwen4_mlfix = "57G"; qwen4_abl = "57G"; };
+  limits = { iq3_s = "61G"; gyro_m = "57G"; qwen4_mlfix = "61G"; qwen4_abl = "61G"; };
   mkService = size: {
     description = "Strata ${if lib.hasPrefix "qwen4" size then "Qwen4-35B-A3B" else "Qwen3.8-Flash-Next"} ${size} (OpenAI/Anthropic API on Tailscale)";
     wantedBy = lib.optional (size == "gyro_m") "multi-user.target";
