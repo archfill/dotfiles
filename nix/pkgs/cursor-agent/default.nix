@@ -40,8 +40,8 @@ let
       hash = "sha256-kzcuOE6Tl7VLHk/bGBJmL2jnthwMYMs/L0t4jJ4HecQ=";
     };
     "x86_64-linux" = {
-      version = "2026.12.02-5c6ebdc";
-      hash = "sha256-HIYncdnKjppBxoN/cvRC2CmjiDuXQyEAtGFepEle4KA=";
+      version = "2026.12.04-3564be9";
+      hash = "sha256-Saai0sGqh60RVtHmOb3vxnnGmOkBkffvWRgDgkBjvGg=";
     };
     "aarch64-linux" = {
       version = "2026.10.16-e3cb207";

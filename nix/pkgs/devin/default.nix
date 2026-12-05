@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "3000.16.11";
+  version = "3000.16.16";
 
   # devin publishes versioned prebuilt native binary tarballs per (arch, os).
   # Map the Nix system triple to the upstream platform key
@@ -23,10 +23,10 @@ let
 
   # SRI hashes for devin v${version}. Refresh: `make devin-update VERSION=...`
   hashes = {
-    "aarch64-apple-darwin"  = "sha256-O9C69xUO4CBdJR7g4Lj1iViq4se2Tg3gsosVVVUNu+o=";
-    "x86_64-apple-darwin"   = "sha256-sHqqN3btqV07Zbzzx50UWfH2aGdGJiVFVDSWrKltZgo=";
-    "x86_64-unknown-linux"  = "sha256-tjy1pfbp+9lAXJfFswZMR/5shuXTyrPoSyFTijbok+g=";
-    "aarch64-unknown-linux" = "sha256-65VYdTJYIVmIGBfp6ISHoByeg4QkDM/hY27cDf4kxnY=";
+    "aarch64-apple-darwin"  = "sha256-Z9BW06Sd5hS2M2RlHAaJ7XQPcOx6UUzIH7oIIfSeiHU=";
+    "x86_64-apple-darwin"   = "sha256-9Z6Y+jqww1RNUo/CW9YuO3mTu7vS6rzlb8gzvsAiBZ4=";
+    "x86_64-unknown-linux"  = "sha256-HLnxOVyqG0MBVP2MlCDR8XTVtqT6IR9HKkv+lXvITEU=";
+    "aarch64-unknown-linux" = "sha256-v+yIvU1j/JFTG1bxhWfQe/ZVPldoWyTuJqSEV+AECTk=";
   };
 in
 

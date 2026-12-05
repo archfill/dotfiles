@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "0.173.0";
+  version = "0.174.0";
 
   # Codex publishes a complete package per (arch, os). The package metadata and
   # bundled resources are required by the background app-server daemon.
@@ -23,10 +23,10 @@ let
 
   # SRI hashes for codex rust-v${version}. Refresh: `make codex-update VERSION=...`
   packageHashes = {
-    "aarch64-apple-darwin"       = "sha256-EoqsO8ED7JvOuYJFszVNP+sGQpHYDuSJV1O5F0724Tw=";
-    "x86_64-apple-darwin"        = "sha256-noU40QEmjVA+Nlm+s4/8d9B8rlg+Rs/dp9iXyiHXgMY=";
-    "x86_64-unknown-linux-musl"  = "sha256-nqNmnIh43mV42K2GZTNi2fBrK8KFJHoVhXp/hFzhPew=";
-    "aarch64-unknown-linux-musl" = "sha256-YH2u05GUpXoM5Ifo3SAQBMdkjioH572n0DonXwPhokw=";
+    "aarch64-apple-darwin"       = "sha256-YGE/T5LTGf/DBluMB7sTOQaerse44pBQxprtH1kiTvU=";
+    "x86_64-apple-darwin"        = "sha256-5C1Q8pvcUE6piBPzBXoDpWuAaxrZcqOJsnvYalKL+is=";
+    "x86_64-unknown-linux-musl"  = "sha256-w1TQhxRSFUnxt/aN4AwezqsWcu9iH0IegDugVqelEBM=";
+    "aarch64-unknown-linux-musl" = "sha256-nxuzEqlYF4rD4IocrbOanxp+qo20neaRCOU8RQCl6Qo=";
   };
 in
 
