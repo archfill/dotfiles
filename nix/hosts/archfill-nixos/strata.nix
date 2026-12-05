@@ -5,7 +5,7 @@
 # リポジトリは /home/archfill/git/strata に置く前提。元の例とその説明は hosts/archfill-nixos/nixos-strata.nix.example。
 #
 # - strata-gyro_m: 起動時に自動で立ち上がる（既定。2026-10-24〜11-15 は gyro_m_abl だったが廃止）。strata-iq3_s / strata-qwen4_mlfix / strata-qwen4_abl: 手動（wantedBy なし。2026-11-15 に iq2_xs を廃止）。4 つは互いに conflicts。
-# - strata-switch: モデル切替ダッシュボード。Tailscale IP:8081。自動起動しない（2026-10-20 から。使うときは `sudo systemctl start strata-switch`）。事前に `bash ops/strata-switch/build.sh` で build/strata-switch を作る。
+# - strata-switch: モデル切替ダッシュボード。Tailscale IP:8081。起動時に自動で立ち上がる（2026-12-06 から。Qwen4 の 2 つが加わり切替が増えたため。2026-10-20〜12-05 は手動）。事前に `bash ops/strata-switch/build.sh` で build/strata-switch を作る。
 #   systemctl の start/stop は下の polkit ルール（strata-iq3_s / gyro_m / qwen4_mlfix / qwen4_abl の start・stop のみ）で許可する。
 # - 確認: `systemctl status strata-gyro_m` / `systemctl status strata-switch` / `journalctl -u strata-gyro_m -f`。
 # - 前提: /mnt/models のマウントは ./hardware.nix、API キーは /mnt/models/qwen-work/strata.env（STRATA_API_KEY=...、権限600、git 管理外）。
@@ -51,7 +51,8 @@ in
     # モデル切替ダッシュボード（ops/strata-switch）。Tailscale IP:8081 で待ち受ける。
     strata-switch = {
       description = "Strata model switch dashboard";
-      # 自動起動しない（Gyro-M を常用し、切替はほとんど使わないため。2026-10-20）
+      # 起動時に自動で立ち上げる（2026-12-06。Qwen4 の 2 つが加わり切替が増えたため。2026-10-20〜12-05 は手動）
+      wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" "tailscaled.service" ];
       wants = [ "network-online.target" "tailscaled.service" ];
       unitConfig = {
