@@ -44,6 +44,10 @@ in
     # cask 名・pkg 名は旧称 Remote Desktop のまま (bundle ID は com.meta.virtualdesktop)。
     # ヘッドセットと同じネットワーク (5/6GHz 推奨) で接続する
     "meta-quest-remote-desktop"
+
+    # Google 公式の Gemini デスクトップアプリ (自動更新)。
+    # cask "gemini" は MacPaw の重複ファイル削除ツールで別物
+    "google-gemini"
   ];
 
   # Time Machine のパス除外 (SkipPaths) を、Storage の git 領域のビルド・依存ディレクトリに
