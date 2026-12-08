@@ -20,6 +20,17 @@
 
   networking.hostName = "mbp14-2";
 
+  # IP は DHCP のまま、mbp14-2.local で引けるようにする
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      addresses = true;
+    };
+  };
+
   # SSH 越しのリモートリビルド用
   security.sudo.extraRules = [
     {
