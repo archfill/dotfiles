@@ -1,0 +1,15 @@
+# mbp14-2 専用 (nix/hosts/mbp14-2/home.nix からリンク)。fcitx5 の GUI で保存するとこのファイルに書き込まれる
+[Hotkey]
+# 切替キーを押すたびに入力メソッドを順送りしない
+EnumerateWithTriggerKeys=True
+
+[Hotkey/TriggerKeys]
+0=Control+space
+
+# 右 Cmd 単独押し: 日本語 (Mozc) をオン
+[Hotkey/ActivateKeys]
+0=Super_R
+
+# 左 Cmd 単独押し: 英数 (オフ)
+[Hotkey/DeactivateKeys]
+0=Super_L
