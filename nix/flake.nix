@@ -29,6 +29,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
+
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs = inputs@{ self, nixpkgs, nix-darwin, home-manager, ... }:
@@ -202,6 +209,13 @@
           system = "x86_64-linux";
           hostModule = ./hosts/archfill-nixos/configuration.nix;
           homeModule = ./hosts/archfill-nixos/home.nix;
+          username = "archfill";
+        };
+
+        "mbp14-2" = mkNixosHost {
+          system = "x86_64-linux";
+          hostModule = ./hosts/mbp14-2/configuration.nix;
+          homeModule = ./hosts/mbp14-2/home.nix;
           username = "archfill";
         };
 
