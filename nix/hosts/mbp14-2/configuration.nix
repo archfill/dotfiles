@@ -96,20 +96,9 @@
   # USB Wi-Fi (Realtek 8821CU) は最初 CD/ディスク (0bda:1a2b) として見えるので、Wi-Fi (0bda:c811) に切り替える
   hardware.usb-modeswitch.enable = true;
 
-  # 内蔵 Wi-Fi (BCM43602, 14e4:43ba) は nvram が無いと 2.4GHz の 1〜11ch しか使えない
-  # MacBook Pro 向けに公開されている nvram をビルド時に取得し、国を日本にして置く (中身はこの repo に含めない)
-  hardware.firmware = [
-    (pkgs.runCommand "brcmfmac43602-pcie-nvram" { } ''
-      f=$out/lib/firmware/brcm/brcmfmac43602-pcie.txt
-      install -Dm644 ${
-        pkgs.fetchurl {
-          url = "https://gist.github.com/MikeRatcliffe/9614c16a8ea09731a9d5e91685bd8c80/raw/38180b6a0ce552e1a3a2826ffea2bf1f52d05e9f/brcmfmac43602-pcie.txt";
-          hash = "sha256-sQnz5mY7DoiMJVnjb34BCfKjprl2V4bRH4SfFtSzLQY=";
-        }
-      } $f
-      sed -i -e 's/^macaddr=.*/macaddr=00:90:4c:0d:f4:3e/' -e 's/^ccode=.*/ccode=JP/' -e 's/^regrev=.*/regrev=0/' $f
-    '')
-  ];
+  # 内蔵 Wi-Fi (BCM43602, 14e4:43ba) の nvram は再配布を避けるためこの公開 repo には含めない
+  # 非公開の Forgejo repo (archfill/macbookpro14-2) で管理し、実機の /lib/firmware/brcm/brcmfmac43602-pcie.txt に配置する
+  # (firmware_class.path に無いファイルはカーネルが自動で /lib/firmware にフォールバックする)
 
   zramSwap.enable = true;
 
