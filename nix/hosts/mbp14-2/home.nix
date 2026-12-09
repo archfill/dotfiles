@@ -4,6 +4,7 @@
   imports = [
     ../../modules/common.nix
     ../../modules/linux.nix
+    ./niri.nix
   ];
 
   home.username = "archfill";
