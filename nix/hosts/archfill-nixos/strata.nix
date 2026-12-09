@@ -40,6 +40,10 @@ let
       RestartSec = 30;
       TimeoutStartSec = 900;
       TimeoutStopSec = 60;
+      # 停止の SIGTERM は server.py にだけ送り、エンジンは server.py に止めさせる。既定の control-group だとエンジンが
+      # 先に落ち、server.py が閉じるパイプで BrokenPipeError になって exit 1（unit が failed、切替画面に「失敗」）になる。
+      # 残ったプロセスは TimeoutStopSec 後に SIGKILL。
+      KillMode = "mixed";
       # StandardOutput / StandardError は既定（journald）
     };
   };
