@@ -116,6 +116,12 @@
   # 非公開の別管理とし、実機の /lib/firmware/brcm/brcmfmac43602-pcie.txt に配置する
   # (firmware_class.path に無いファイルはカーネルが自動で /lib/firmware にフォールバックする)
 
+  # 内蔵 Wi-Fi のファームウェアによる自動ローミングを止める (接続が途切れにくくなる)。
+  # ローミングは wpa_supplicant (NetworkManager) 側に任せる
+  boot.extraModprobeConfig = ''
+    options brcmfmac roamoff=1
+  '';
+
   # DMS が evdev で Caps Lock / Num Lock を読む (OSD・ロック画面の Caps Lock 警告) ため。
   # input グループは全キー入力を読めるので、このホストだけに付ける
   users.users.archfill.extraGroups = [ "input" ];
