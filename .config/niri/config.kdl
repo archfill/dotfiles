@@ -23,6 +23,11 @@ output "HDMI-A-2" {
     scale 1
 }
 
+// mbp14-2 の内蔵ディスプレイ (2560x1600)。作業領域を広く取るため 1.25 倍 (2048x1280 相当)
+output "eDP-1" {
+    scale 1.25
+}
+
 prefer-no-csd
 
 // Niri normally starts graphical-session.target, so only start Fcitx here.
