@@ -117,6 +117,9 @@
   # input グループは全キー入力を読めるので、このホストだけに付ける
   users.users.archfill.extraGroups = [ "input" ];
 
+  # BlueZ の試験的機能を有効にして、ヘッドホン等の電池残量を取得できるようにする
+  hardware.bluetooth.settings.General.Experimental = true;
+
   zramSwap.enable = true;
 
   # ストアが膨らみすぎないように
