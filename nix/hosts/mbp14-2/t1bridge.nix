@@ -5,6 +5,9 @@ let
   t1bridge-kernel = config.boot.kernelPackages.callPackage ../../pkgs/t1bridge/kernel.nix { };
 in
 {
+  # T1 の起動イメージ (ESP の /boot/EFI/APPLE/EMBEDDEDOS) はこの機体固有で Nix 管理外。
+  # disko で ESP を作り直すと消えて T1 が Recovery Mode (05ac:1281) になるため、
+  # 非公開の Forgejo repo (archfill/macbookpro14-2) の firmware/efi/ から戻す (手順は同 repo の README)
   boot.extraModulePackages = [ t1bridge-kernel ];
   boot.kernelModules = [
     "t1_cfgsel"
