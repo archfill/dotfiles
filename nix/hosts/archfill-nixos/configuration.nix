@@ -28,6 +28,7 @@ in
     ./hardware.nix
     ./strata.nix
     ./strata-power.nix
+    ./containers-gpu.nix
   ];
 
   # Prefer Niri at login; Hyprland remains available as a fallback session.
