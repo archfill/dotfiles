@@ -57,32 +57,58 @@
   services.tlp.enable = true;
   services.power-profiles-daemon.enable = false;
 
-  # 内蔵 SSD (Apple NVMe 106b:2003) は D3cold から戻れず応答しなくなるため、D3cold を使わせない
+  # 内蔵 SSD (Apple NVMe 106b:2003) と Thunderbolt 3 (Alpine Ridge JHL6540 + 親 Root Port) は
+  # D3cold から戻れず応答しなくなるため、D3cold を使わせない
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x106b", ATTR{device}=="0x2003", ATTR{d3cold_allowed}="0"
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x9d14|0x9d18|0x1578|0x15d3|0x15d2|0x15d4", ATTR{d3cold_allowed}="0"
   '';
 
-  # スリープ (S3 / s2idle) から戻ると Thunderbolt 3 (Alpine Ridge) の電源が戻らず、
-  # USB-C の先の機器がすべて消える。スリープは使わずハイバネーションにする
+  # USB xHCI / PCIe Root Port からの誤復帰 (GPE 0x6D / PME) を防ぐため wakeup を無効化する
+  # (蓋の開閉 LID0・内蔵キーボード SPIT・電源ボタンは有効のまま)
+  systemd.tmpfiles.rules = [
+    "w /sys/bus/pci/devices/0000:00:14.0/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:00:1c.0/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:00:1c.4/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:00:1d.0/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:00:1d.3/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:02:00.0/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:05:00.0/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:06:00.0/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:7b:00.0/power/wakeup - - - - disabled"
+    "w /sys/bus/pci/devices/0000:7c:00.0/power/wakeup - - - - disabled"
+  ];
+
+  # 通常スリープは s2idle を使い、一定時間経過後にハイバネーションへ自動移行する (suspend-then-hibernate)。
+  # - S3 (deep) は Apple EFI が Thunderbolt 3 の電源レールを切るため使わない
+  # - s2idle でも thunderbolt ドライバの tb_lc_set_sleep() が Alpine Ridge を落としてしまうため、
+  #   スリープ前に thunderbolt / brcmfmac を外し、復帰後に戻す
   boot.resumeDevice = "/dev/disk/by-uuid/34fc1f19-63ca-4f1d-a21d-95046d461b32";
   # btrfs inspect-internal map-swapfile -r /.swapvol/swapfile の値
-  boot.kernelParams = [ "resume_offset=4465920" ];
-  systemd.targets = {
-    suspend.enable = false;
-    hybrid-sleep.enable = false;
-    suspend-then-hibernate.enable = false;
+  boot.kernelParams = [
+    "mem_sleep_default=s2idle"
+    "resume_offset=4465920"
+  ];
+  systemd.sleep.settings.Sleep = {
+    MemorySleepMode = "s2idle";
+    # イメージを書いたあとは ACPI S4 ではなく普通の電源断で切る (Thunderbolt を起動時と同じ流れで戻すため)
+    HibernateMode = "shutdown";
+    HibernateDelaySec = "30m";
   };
-  # イメージを書いたあとは ACPI S4 ではなく普通の電源断で切る (Thunderbolt を起動時と同じ流れで戻すため)
-  systemd.sleep.settings.Sleep.HibernateMode = "shutdown";
-  # 内蔵 Wi-Fi (BCM43602, brcmfmac) はハイバネーション前の freeze で -EIO を返して止めてしまうため、外してから眠る
-  powerManagement.powerDownCommands = "${pkgs.kmod}/bin/modprobe -r brcmfmac_wcc brcmfmac";
-  powerManagement.resumeCommands = "${pkgs.kmod}/bin/modprobe brcmfmac";
+  # thunderbolt (Alpine Ridge) と内蔵 Wi-Fi (BCM43602, brcmfmac) はスリープ前に外してから眠る
+  powerManagement.powerDownCommands = ''
+    ${pkgs.kmod}/bin/modprobe -r thunderbolt brcmfmac_wcc brcmfmac || true
+  '';
+  powerManagement.resumeCommands = ''
+    ${pkgs.kmod}/bin/modprobe thunderbolt || true
+    ${pkgs.kmod}/bin/modprobe brcmfmac || true
+  '';
   services.logind.settings.Login = {
-    HandleLidSwitch = "hibernate";
-    HandleLidSwitchExternalPower = "hibernate";
-    HandleSuspendKey = "hibernate";
+    HandleLidSwitch = "suspend-then-hibernate";
+    HandleLidSwitchExternalPower = "suspend-then-hibernate";
+    HandleSuspendKey = "suspend-then-hibernate";
   };
-  # ログイン画面 (GDM) の放置時もハイバネーションにする
+  # ログイン画面 (GDM) の放置時はハイバネーションにする
   programs.dconf.profiles.gdm.databases = [
     {
       settings."org/gnome/settings-daemon/plugins/power" = {
