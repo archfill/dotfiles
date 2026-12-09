@@ -57,11 +57,12 @@
   services.tlp.enable = true;
   services.power-profiles-daemon.enable = false;
 
-  # 内蔵 SSD (Apple NVMe 106b:2003) と Thunderbolt 3 (Alpine Ridge JHL6540 + 親 Root Port) は
-  # D3cold から戻れず応答しなくなるため、D3cold を使わせない
+  # 内蔵 SSD (Apple NVMe 106b:2003)・Thunderbolt 3 (Alpine Ridge JHL6540 + 親 Root Port)・
+  # 内蔵 Wi-Fi (BCM43602 + 親 Root Port) は D3cold から戻れず応答しなくなるため、D3cold を使わせない
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x106b", ATTR{device}=="0x2003", ATTR{d3cold_allowed}="0"
-    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x9d14|0x9d18|0x1578|0x15d3|0x15d2|0x15d4", ATTR{d3cold_allowed}="0"
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x9d14|0x9d18|0x9d1b|0x1578|0x15d3|0x15d2|0x15d4", ATTR{d3cold_allowed}="0"
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x14e4", ATTR{device}=="0x43ba", ATTR{d3cold_allowed}="0"
   '';
 
   # USB xHCI / PCIe Root Port からの誤復帰 (GPE 0x6D / PME) を防ぐため wakeup を無効化する
@@ -82,7 +83,7 @@
   # 通常スリープは s2idle を使い、一定時間経過後にハイバネーションへ自動移行する (suspend-then-hibernate)。
   # - S3 (deep) は Apple EFI が Thunderbolt 3 の電源レールを切るため使わない
   # - s2idle でも thunderbolt ドライバの tb_lc_set_sleep() が Alpine Ridge を落としてしまうため、
-  #   スリープ前に thunderbolt / brcmfmac を外し、復帰後に戻す
+  #   スリープ前に thunderbolt を外し、復帰後に戻す
   boot.resumeDevice = "/dev/disk/by-uuid/34fc1f19-63ca-4f1d-a21d-95046d461b32";
   # btrfs inspect-internal map-swapfile -r /.swapvol/swapfile の値
   boot.kernelParams = [
@@ -95,14 +96,33 @@
     HibernateMode = "shutdown";
     HibernateDelaySec = "30m";
   };
-  # thunderbolt (Alpine Ridge) と内蔵 Wi-Fi (BCM43602, brcmfmac) はスリープ前に外してから眠る
   powerManagement.powerDownCommands = ''
-    ${pkgs.kmod}/bin/modprobe -r thunderbolt brcmfmac_wcc brcmfmac || true
+    ${pkgs.kmod}/bin/modprobe -r thunderbolt || true
   '';
   powerManagement.resumeCommands = ''
     ${pkgs.kmod}/bin/modprobe thunderbolt || true
-    ${pkgs.kmod}/bin/modprobe brcmfmac || true
   '';
+  # 内蔵 Wi-Fi (BCM43602, brcmfmac) はハイバネーション前の freeze で -EIO を返して止めてしまうため
+  # ハイバネーション移行時だけ外す。s2idle で外して再ロードすると 5GHz が status_code=16 で
+  # 繋がらなくなるため、s2idle (SYSTEMD_SLEEP_ACTION=suspend) では触らない
+  environment.etc."systemd/system-sleep/brcmfmac-hibernate" = {
+    mode = "0755";
+    text = ''
+      #!${pkgs.runtimeShell}
+      action="''${SYSTEMD_SLEEP_ACTION:-$2}"
+      if [ "$action" != "hibernate" ]; then
+        exit 0
+      fi
+      case "$1" in
+        pre)
+          ${pkgs.kmod}/bin/modprobe -r brcmfmac_wcc brcmfmac || true
+          ;;
+        post)
+          ${pkgs.kmod}/bin/modprobe brcmfmac || true
+          ;;
+      esac
+    '';
+  };
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
     HandleLidSwitchExternalPower = "suspend-then-hibernate";
