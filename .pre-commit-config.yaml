@@ -1,6 +1,6 @@
 repos:
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.24.3
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v1.10.1
     hooks:
-      - id: gitleaks
-        args: ["--config=.gitleaks.toml"]
+      - id: betterleaks
+        args: ["--config=.betterleaks.toml"]

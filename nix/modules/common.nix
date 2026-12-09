@@ -49,7 +49,7 @@ in
     lazygit
     delta            # git-delta
     git-filter-repo  # public repo 化前の履歴クリーニング用
-    gitleaks         # secret scan
+    betterleaks      # secret scan
 
     # GitHub
     # gh auth login/setup-git が書く Nix store の絶対パスを PATH 参照へ正規化する wrapper
