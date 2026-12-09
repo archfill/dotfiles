@@ -16,19 +16,11 @@ function dotfiles() {
   return 0
 }
 
-# macOS の Pi は ~/.pi/agent/auth.json の `!agent-auth read <NAME>` で key を必要時に取り出す。
+# Pi は ~/.pi/agent/auth.json の `!agent-auth read <NAME>` で key を必要時に取り出す。
 # key は Pi の memory にだけ置き、環境変数へは注入しない（harness-configs の pi/README.md）。
-# agent-auth は macOS 専用なので、Linux は STRATA_API_KEY_FILE（~/zshenv_local.zsh で設定）の key を Pi にだけ渡す。
 # PI_BG_FEATURES は pi-background-tasks の機能選択: シェルジョブ(process)と読み取り専用委譲(delegate)のみ有効化。
 function pi() {
-  if [[ "$OSTYPE" == darwin* ]]; then
-    PI_BG_FEATURES="${PI_BG_FEATURES:-process,delegate}" command pi "$@"
-  elif [[ -n "${STRATA_API_KEY_FILE:-}" && -r "$STRATA_API_KEY_FILE" ]]; then
-    STRATA_API_KEY="$(< "$STRATA_API_KEY_FILE")" PI_BG_FEATURES="${PI_BG_FEATURES:-process,delegate}" \
-      command pi "$@"
-  else
-    PI_BG_FEATURES="${PI_BG_FEATURES:-process,delegate}" command pi "$@"
-  fi
+  PI_BG_FEATURES="${PI_BG_FEATURES:-process,delegate}" command pi "$@"
 }
 
 # ghq のリポジトリを「表示名<TAB>パス」で出す。表示名は ~ 始まり (~/git/kotorae, ~/dotfiles)。
