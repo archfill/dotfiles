@@ -112,6 +112,10 @@
   # 非公開の Forgejo repo (archfill/macbookpro14-2) で管理し、実機の /lib/firmware/brcm/brcmfmac43602-pcie.txt に配置する
   # (firmware_class.path に無いファイルはカーネルが自動で /lib/firmware にフォールバックする)
 
+  # DMS が evdev で Caps Lock / Num Lock を読む (OSD・ロック画面の Caps Lock 警告) ため。
+  # input グループは全キー入力を読めるので、このホストだけに付ける
+  users.users.archfill.extraGroups = [ "input" ];
+
   zramSwap.enable = true;
 
   # ストアが膨らみすぎないように
