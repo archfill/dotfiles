@@ -26,12 +26,12 @@ in
       # 充電の再開は SMC が決めるため START_CHARGE_THRESH_BAT0 は効かない
       STOP_CHARGE_THRESH_BAT0 = 80;
 
-      # バッテリー駆動時は省電力寄りに振る (AC 接続時は既定のまま)
+      # バッテリー駆動時は省電力寄りに振る (AC 接続時は既定のまま)。
+      # BCM43602 は Wi-Fi 省電力でファームウェアがハングしやすいため WIFI_PWR_ON_BAT は off
       CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
       CPU_BOOST_ON_BAT = 0;
       CPU_HWP_DYN_BOOST_ON_BAT = 0;
-      PCIE_ASPM_ON_BAT = "powersupersave";
-      WIFI_PWR_ON_BAT = "on";
+      WIFI_PWR_ON_BAT = "off";
       NMI_WATCHDOG = 0;
     };
   };

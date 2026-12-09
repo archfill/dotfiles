@@ -90,11 +90,8 @@
   #   スリープ前に thunderbolt を外し、復帰後に戻す
   boot.resumeDevice = "/dev/disk/by-uuid/34fc1f19-63ca-4f1d-a21d-95046d461b32";
   # btrfs inspect-internal map-swapfile -r /.swapvol/swapfile の値
-  # Apple の ACPI FADT が ASPM を抑止して PC6〜PC10 に入れないため、pcie_aspm=force で強制有効化する
   boot.kernelParams = [
     "mem_sleep_default=s2idle"
-    "pcie_aspm=force"
-    "pcie_aspm.policy=powersupersave"
     "resume_offset=4465920"
   ];
   systemd.sleep.settings.Sleep = {
