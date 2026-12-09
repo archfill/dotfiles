@@ -5,7 +5,7 @@
 # リポジトリは /home/archfill/git/strata に置く前提。元の例とその説明は hosts/archfill-nixos/nixos-strata.nix.example。
 #
 # - strata-qwen4_abl: 起動時に自動で立ち上がる（既定。2026-12-07 から。2026-12-06 は qwen4_mlfix、2026-11-15〜12-05 は gyro_m、2026-10-24〜11-15 は gyro_m_abl）。strata-gyro_m / strata-qwen4_mlfix / strata-qwen4_gsq: 手動（wantedBy なし。2026-11-15 に iq2_xs、2026-12-08 に iq3_s を廃止。2026-12-09 に qwen4_gsq を追加、手動の控え）。4 つは互いに conflicts。
-# - strata-switch: モデル切替ダッシュボード。Tailscale IP:8081。起動時に自動で立ち上がる（2026-12-06 から。Qwen4 の 2 つが加わり切替が増えたため。2026-10-20〜12-05 は手動）。事前に `bash ops/strata-switch/build.sh` で build/strata-switch を作る。
+# - strata-switch: モデル切替ダッシュボード。Tailscale IP:8081。起動時に自動で立ち上がる（2026-12-06 から。Qwen4 の 2 つが加わり切替が増えたため。2026-10-20〜12-05 は手動）。事前に `bash ops/strata-switch/build.sh` で build/strata-switch/bin/strata-switch を作る。
 #   systemctl の start/stop は下の polkit ルール（strata-gyro_m / qwen4_mlfix / qwen4_abl / qwen4_gsq の start・stop のみ）で許可する。
 # - 確認: `systemctl status strata-gyro_m` / `systemctl status strata-switch` / `journalctl -u strata-gyro_m -f`。
 # - 前提: /mnt/models のマウントは ./hardware.nix、API キーは /mnt/models/qwen-work/strata.env（STRATA_API_KEY=...、権限600、git 管理外）。
@@ -64,7 +64,7 @@ in
         User = "archfill";
         Group = "users";
         EnvironmentFile = "/mnt/models/qwen-work/strata.env";   # STRATA_API_KEY（切替 API の認証にも使う）
-        ExecStart = "${repo}/build/strata-switch";
+        ExecStart = "${repo}/build/strata-switch/bin/strata-switch";
         Restart = "on-failure";   # Tailscale IP が付く前の bind 失敗はここで再試行して待つ
         RestartSec = 5;
         MemoryMax = "256M";
@@ -77,7 +77,7 @@ in
     };
     # Gemma 4 E4B（llama.cpp の llama-server、GTX 1660 Ti）。Tailscale IP:8082。Strata とは別プロバイダーで同時に動く。
     # 起動の中身は同リポジトリの ops/llama-cpp/run-server.sh と hosts/archfill-nixos/llama-cpp/gemma.env。
-    # 事前に ops/llama-cpp/README.md の手順で build/engine/llama-server-pascal-ptx を作る。API キーは /mnt/models/qwen-work/api-key。
+    # 事前に ops/llama-cpp/README.md の手順で build/llama-cpp/bin/llama-server-pascal-ptx を作る。API キーは /mnt/models/qwen-work/api-key。
     llama-gemma = {
       description = "llama.cpp Gemma 4 E4B on GTX 1660 Ti (OpenAI/Anthropic API on Tailscale)";
       wantedBy = [ "multi-user.target" ];
