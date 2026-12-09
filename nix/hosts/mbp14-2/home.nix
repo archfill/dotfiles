@@ -5,6 +5,7 @@
     ../../modules/common.nix
     ../../modules/linux.nix
     ./niri.nix
+    ./wluma.nix
   ];
 
   home.username = "archfill";
