@@ -38,19 +38,6 @@
     };
   };
 
-  # SSH 越しのリモートリビルド用
-  security.sudo.extraRules = [
-    {
-      users = [ "archfill" ];
-      commands = [
-        {
-          command = "ALL";
-          options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
-
   # Broadcom / FaceTime カメラのファームウェア用
   nixpkgs.config.allowUnfree = true;
 
