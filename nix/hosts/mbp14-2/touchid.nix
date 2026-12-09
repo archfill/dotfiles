@@ -78,9 +78,17 @@ in
   services.udev.packages = [ touchidUnits ];
 
   # 上流の preset と同じく、認証の仲介はソケットで起動する。
-  # keybag の中継と xART は T1 の専用ネットワークが現れたときに udev から起動される
+  # keybag の中継と xART は T1 の専用ネットワークが現れたときに起動される
   systemd.sockets.t1-touchid-auth.wantedBy = [ "sockets.target" ];
   systemd.sockets.t1bridge-fingerprint.wantedBy = [ "sockets.target" ];
+
+  # 上流は udev ルール (90-t1bridge-xart.rules) で xART を起動するが、起動時には
+  # ルールが効かず xART が立ち上がらなかった (後から udev を再実行すると効く)。
+  # インターフェイス名はこの機体で固定なので、ネットワーク機器の出現に直接ひも付ける
+  systemd.services."t1-xart-storage@enp0s20f0u3c2i4" = {
+    overrideStrategy = "asDropin";
+    wantedBy = [ "sys-subsystem-net-devices-enp0s20f0u3c2i4.device" ];
+  };
 
   # 上流の tmpfiles (t1bridge.conf) から /run/t1bridge 以外 (t1bridge.nix で作成済み)
   systemd.tmpfiles.rules = [
