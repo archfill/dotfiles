@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }:
+{ inputs, lib, pkgs, ... }:
 
 {
   imports = [
@@ -41,21 +41,25 @@
   # Broadcom / FaceTime カメラのファームウェア用
   nixpkgs.config.allowUnfree = true;
 
-  # Wayland ネイティブで動かし、fcitx5 の日本語入力を Wayland IME 経由で通す
+  # Wayland ネイティブ + Intel VA-API 動画ハードウェアデコード + Wayland IME
   environment.systemPackages = [
     (pkgs.google-chrome.override {
       commandLineArgs = [
         "--ozone-platform=wayland"
         "--enable-wayland-ime=true"
+        "--enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoEncoder"
       ];
     })
   ];
 
-  # 電源まわり。GNOME 由来の power-profiles-daemon は tlp と競合するので止める
+  # 電源まわり。GNOME 由来の power-profiles-daemon は tlp と競合するので止める。
+  # 待機時の wakeup を減らすため、Docker はソケット起動にし ModemManager は無効化する
   powerManagement.enable = true;
   services.thermald.enable = true;
   services.tlp.enable = true;
   services.power-profiles-daemon.enable = false;
+  virtualisation.docker.enableOnBoot = false;
+  networking.modemmanager.enable = lib.mkForce false;
 
   # 内蔵 SSD (Apple NVMe 106b:2003)・Thunderbolt 3 (Alpine Ridge JHL6540 + 親 Root Port)・
   # 内蔵 Wi-Fi (BCM43602 + 親 Root Port) は D3cold から戻れず応答しなくなるため、D3cold を使わせない
@@ -86,8 +90,11 @@
   #   スリープ前に thunderbolt を外し、復帰後に戻す
   boot.resumeDevice = "/dev/disk/by-uuid/34fc1f19-63ca-4f1d-a21d-95046d461b32";
   # btrfs inspect-internal map-swapfile -r /.swapvol/swapfile の値
+  # Apple の ACPI FADT が ASPM を抑止して PC6〜PC10 に入れないため、pcie_aspm=force で強制有効化する
   boot.kernelParams = [
     "mem_sleep_default=s2idle"
+    "pcie_aspm=force"
+    "pcie_aspm.policy=powersupersave"
     "resume_offset=4465920"
   ];
   systemd.sleep.settings.Sleep = {

@@ -20,9 +20,19 @@ in
       + (old.postInstall or "");
     });
 
-    # つなぎっぱなしで満充電を保つとバッテリーが劣化しやすいため 80% で止める。
-    # 一時的に満充電にするには `sudo tlp fullcharge` (次の起動で 80% に戻る)。
-    # 充電の再開は SMC が決めるため START_CHARGE_THRESH_BAT0 は効かない
-    settings.STOP_CHARGE_THRESH_BAT0 = 80;
+    settings = {
+      # つなぎっぱなしで満充電を保つとバッテリーが劣化しやすいため 80% で止める。
+      # 一時的に満充電にするには `sudo tlp fullcharge` (次の起動で 80% に戻る)。
+      # 充電の再開は SMC が決めるため START_CHARGE_THRESH_BAT0 は効かない
+      STOP_CHARGE_THRESH_BAT0 = 80;
+
+      # バッテリー駆動時は省電力寄りに振る (AC 接続時は既定のまま)
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
+      CPU_BOOST_ON_BAT = 0;
+      CPU_HWP_DYN_BOOST_ON_BAT = 0;
+      PCIE_ASPM_ON_BAT = "powersupersave";
+      WIFI_PWR_ON_BAT = "on";
+      NMI_WATCHDOG = 0;
+    };
   };
 }
