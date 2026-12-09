@@ -44,6 +44,12 @@
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/dotfiles/.config/niri";
 
+  # DMS は settings.json を GUI から書き換えるので、rename 保存でも
+  # 壊れないようにディレクトリごとリンクする (生成物は .gitignore で除外)。
+  xdg.configFile."dms".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/dotfiles/.config/dms";
+
   xdg.configFile."rofi".source =
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/dotfiles/.config/rofi";

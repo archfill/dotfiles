@@ -155,6 +155,11 @@ go.work
 ### Ghostty ###
 .config/ghostty/platform
 
+### DankMaterialShell ###
+# settings.json 以外は DMS が生成する状態ファイル
+.config/dms/*
+!.config/dms/settings.json
+
 ### Hyprland ###
 .config/hypr/monitors.lua
 .config/hypr/colors_generated.lua
