@@ -6,8 +6,10 @@
   services.keyd = {
     enable = true;
     keyboards.internal = {
-      # Apple SPI Keyboard (applespi) は vendor / product が 0000 で見える。外付けキーボードは対象外
-      ids = [ "0000:0000" ];
+      # Apple SPI Keyboard (applespi) だけを対象にする。vendor / product が 0000 なので
+      # 0000:0000 だけでは Touch Bar の仮想キーボード (T1Bridge) や BlueZ の機器まで
+      # 掴んでしまう。末尾はキー数とデバイス名から keyd が計算する ID (keyd monitor で確認)
+      ids = [ "0000:0000:1bf79592" ];
       settings.main = {
         capslock = "overload(control, esc)";
       };
