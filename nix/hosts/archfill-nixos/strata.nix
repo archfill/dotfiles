@@ -4,7 +4,7 @@
 # ops/strata/run-server.sh、ダッシュボードは同リポジトリの ops/strata-switch にある。ここは unit と polkit の定義だけを持つ。
 # リポジトリは /home/archfill/git/strata に置く前提。元の例とその説明は hosts/archfill-nixos/nixos-strata.nix.example。
 #
-# - strata-qwen4_abl: 起動時に自動で立ち上がる（既定。2026-12-07 から。2026-12-06 は qwen4_mlfix、2026-11-15〜12-05 は gyro_m、2026-10-24〜11-15 は gyro_m_abl）。strata-gyro_m / strata-qwen4_mlfix / strata-qwen4_gsq: 手動（wantedBy なし。2026-11-15 に iq2_xs、2026-12-08 に iq3_s を廃止。2026-12-09 に qwen4_gsq を追加、手動の控え）。4 つは互いに conflicts。
+# - strata-qwen4_gsq: 起動時に自動で立ち上がる（既定。2026-12-09 から。GSQ-RCO IQ3_XXS。2026-12-07〜08 は qwen4_abl、2026-12-06 は qwen4_mlfix、2026-11-15〜12-05 は gyro_m、2026-10-24〜11-15 は gyro_m_abl）。strata-gyro_m / strata-qwen4_mlfix / strata-qwen4_abl: 手動（wantedBy なし。2026-11-15 に iq2_xs、2026-12-08 に iq3_s を廃止）。4 つは互いに conflicts。
 # - strata-switch: モデル切替ダッシュボード。Tailscale IP:8081。起動時に自動で立ち上がる（2026-12-06 から。Qwen4 の 2 つが加わり切替が増えたため。2026-10-20〜12-05 は手動）。事前に `bash ops/strata-switch/build.sh` で build/strata-switch/bin/strata-switch を作る。
 #   systemctl の start/stop は下の polkit ルール（strata-gyro_m / qwen4_mlfix / qwen4_abl / qwen4_gsq の start・stop のみ）で許可する。
 # - 確認: `systemctl status strata-gyro_m` / `systemctl status strata-switch` / `journalctl -u strata-gyro_m -f`。
@@ -17,7 +17,7 @@ let
   limits = { gyro_m = "57G"; qwen4_mlfix = "61G"; qwen4_abl = "61G"; qwen4_gsq = "61G"; };
   mkService = size: {
     description = "Strata ${if lib.hasPrefix "qwen4" size then "Qwen4-35B-A3B" else "Qwen3.8-Flash-Next"} ${size} (OpenAI/Anthropic API on Tailscale)";
-    wantedBy = lib.optional (size == "qwen4_abl") "multi-user.target";
+    wantedBy = lib.optional (size == "qwen4_gsq") "multi-user.target";
     conflicts = map (s: "strata-${s}.service") (lib.filter (s: s != size) sizes);
     after = [ "network-online.target" "tailscaled.service" ];
     wants = [ "network-online.target" "tailscaled.service" ];
