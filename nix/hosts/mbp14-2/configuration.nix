@@ -9,6 +9,7 @@
     ../../modules/desktop/1password.nix
     ./hardware.nix
     ./disko.nix
+    ./t1bridge.nix
     inputs.disko.nixosModules.disko
     inputs.nixos-hardware.nixosModules.apple-macbook-pro-14-1
   ];
