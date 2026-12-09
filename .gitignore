@@ -159,6 +159,9 @@ go.work
 # settings.json 以外は DMS が生成する状態ファイル
 .config/dms/*
 !.config/dms/settings.json
+# mbp14-2 専用 (nix/hosts/mbp14-2/home.nix からリンク)
+.config/dms-mbp14-2/*
+!.config/dms-mbp14-2/settings.json
 
 ### Hyprland ###
 .config/hypr/monitors.lua

@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 
 {
   imports = [
@@ -14,4 +14,10 @@
   xdg.configFile."fcitx5/config".source =
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/dotfiles/.config/fcitx5/config";
+
+  # DMS の設定を一旦この端末だけ分ける (島型バーを試すため)。
+  # 共通の .config/dms (modules/linux.nix) の代わりに .config/dms-mbp14-2 にリンクする
+  xdg.configFile."dms".source = lib.mkForce
+    (config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/dotfiles/.config/dms-mbp14-2");
 }
