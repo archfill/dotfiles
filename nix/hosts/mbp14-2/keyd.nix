@@ -12,6 +12,9 @@
       ids = [ "0000:0000:1bf79592" ];
       settings.main = {
         capslock = "overload(control, esc)";
+        # keyd は修飾キーを既定で左側に揃えて出す (右 Cmd も leftmeta になる) ため、
+        # fcitx5 が左右の Cmd (Super_L / Super_R) で英数 / かなを分けられるよう右 Cmd はそのまま出す
+        rightmeta = "rightmeta";
       };
     };
   };
