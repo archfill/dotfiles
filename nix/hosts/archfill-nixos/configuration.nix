@@ -1,33 +1,6 @@
 { inputs, pkgs, config, ... }:
 
 let
-  ghosttyFcitxWorkaround = pkgs.runCommand "ghostty-fcitx-workaround" {
-    name = "ghostty-fcitx-workaround";
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    meta = pkgs.ghostty.meta;
-  } ''
-    cp -a --no-preserve=mode,ownership ${pkgs.ghostty}/. $out/
-    chmod -R u+w $out
-    chmod +x $out/bin/ghostty
-
-    wrapProgram $out/bin/ghostty --unset GTK_IM_MODULE
-
-    ghostty_desktop_entry="$out/share/applications/com.mitchellh.ghostty.desktop"
-    ghostty_dbus_service="$out/share/dbus-1/services/com.mitchellh.ghostty.service"
-    for ghostty_entry in "$ghostty_desktop_entry" "$ghostty_dbus_service"; do
-      substituteInPlace "$ghostty_entry" \
-        --replace-quiet "${pkgs.ghostty}/bin/ghostty" "$out/bin/ghostty" \
-        --replace-quiet 'TryExec=ghostty' "TryExec=$out/bin/ghostty" \
-        --replace-quiet 'Exec=ghostty' "Exec=$out/bin/ghostty"
-    done
-    for ghostty_entry in "$ghostty_desktop_entry" "$ghostty_dbus_service"; do
-      if ! ${pkgs.gnugrep}/bin/grep -qF "$out/bin/ghostty" "$ghostty_entry"; then
-        echo "ghostty-fcitx-workaround: wrapper path missing from $ghostty_entry" >&2
-        exit 1
-      fi
-    done
-  '';
-
   googleChromeWayland = pkgs.google-chrome.override {
     commandLineArgs = [
       "--ozone-platform=wayland"
@@ -50,6 +23,8 @@ in
     ../../modules/desktop/dms.nix
     ../../modules/desktop/hyprland.nix
     ../../modules/desktop/niri.nix
+    ../../modules/desktop/ghostty.nix
+    ../../modules/desktop/1password.nix
     ./hardware.nix
     ./strata.nix
     ./strata-power.nix
@@ -176,20 +151,6 @@ in
     '';
   };
 
-  programs._1password.enable = true;
-  programs._1password-gui = {
-    enable = true;
-    polkitPolicyOwners = [ "archfill" ];
-  };
-  # Same setup as the 1Password installer; replace with the module option once NixOS/nixpkgs#565408 lands.
-  users.groups.onepassword-mcp.gid = 31003;
-  security.wrappers."1password-mcp" = {
-    source = "${pkgs._1password-gui}/share/1password/1password-mcp";
-    owner = "root";
-    group = "onepassword-mcp";
-    setuid = false;
-    setgid = true;
-  };
   programs.steam.enable = true;
 
   hardware.nvidia = {
@@ -204,7 +165,6 @@ in
   environment.systemPackages = with pkgs; [
     efibootmgr
     (callPackage ../../pkgs/brave { }) # nixos-unstable に brave が戻るまでの一時 vendor
-    ghosttyFcitxWorkaround
     googleChromeWayland
     prismlauncher
     jdk # System default Java; keep versioned JDKs below for Prism Launcher instances.

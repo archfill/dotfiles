@@ -5,6 +5,8 @@
     ../../modules/nixos-common.nix
     ../../modules/desktop/dms.nix
     ../../modules/desktop/niri.nix
+    ../../modules/desktop/ghostty.nix
+    ../../modules/desktop/1password.nix
     ./hardware.nix
     ./disko.nix
     inputs.disko.nixosModules.disko
