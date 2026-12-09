@@ -10,6 +10,7 @@
     ./hardware.nix
     ./disko.nix
     ./t1bridge.nix
+    ./touchid.nix
     ./audio.nix
     ./keyd.nix
     ./battery.nix

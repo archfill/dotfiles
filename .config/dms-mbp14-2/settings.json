@@ -285,5 +285,6 @@
   ],
   "dmsWindowsFloatingSeeded": [
     "niri"
-  ]
+  ],
+  "enableFprint": true
 }
