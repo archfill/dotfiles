@@ -3,6 +3,28 @@
 let
   t1bridge = pkgs.callPackage ../../pkgs/t1bridge { };
   t1bridge-kernel = config.boot.kernelPackages.callPackage ../../pkgs/t1bridge/kernel.nix { };
+
+  # appletbdrm-t1 はスリープ突入時に HID Feature Report 0x03 (0x01 = park) で Touch Bar を消灯するが、
+  # 復帰時に解除レポートを送らないため暗いままになる。復帰後に 0x02 (ON) を送って再点灯する
+  t1TouchbarUnpark = pkgs.writeScript "t1-touchbar-unpark" ''
+    #!${pkgs.python3}/bin/python3
+    import fcntl, glob, os
+
+    HIDIOCSFEATURE_15 = (3 << 30) | (15 << 16) | (ord("H") << 8) | 0x06
+    for path in glob.glob("/sys/bus/usb/devices/*:2.6/0003:05AC:8600.*/hidraw/hidraw*"):
+        dev = "/dev/" + os.path.basename(path)
+        try:
+            fd = os.open(dev, os.O_RDWR)
+            try:
+                cmd = bytearray(15)
+                cmd[0] = 0x03
+                cmd[1] = 0x02
+                fcntl.ioctl(fd, HIDIOCSFEATURE_15, cmd)
+            finally:
+                os.close(fd)
+        except OSError:
+            pass
+  '';
 in
 {
   # T1 の起動イメージ (ESP の /boot/EFI/APPLE/EMBEDDEDOS) はこの機体固有で Nix 管理外。
@@ -13,6 +35,10 @@ in
     "t1_cfgsel"
     "appletbdrm"
   ];
+
+  powerManagement.resumeCommands = ''
+    ${t1TouchbarUnpark} || true
+  '';
 
   environment.systemPackages = [ t1bridge ];
 
