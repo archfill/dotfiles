@@ -11,6 +11,7 @@
     ./disko.nix
     ./t1bridge.nix
     ./audio.nix
+    ./keyd.nix
     inputs.disko.nixosModules.disko
     inputs.nixos-hardware.nixosModules.apple-macbook-pro-14-1
   ];
