@@ -7,7 +7,7 @@ in
 {
   # T1 の起動イメージ (ESP の /boot/EFI/APPLE/EMBEDDEDOS) はこの機体固有で Nix 管理外。
   # disko で ESP を作り直すと消えて T1 が Recovery Mode (05ac:1281) になるため、
-  # 非公開の Forgejo repo (archfill/macbookpro14-2) の firmware/efi/ から戻す (手順は同 repo の README)
+  # 非公開の別管理にあるバックアップから戻す
   boot.extraModulePackages = [ t1bridge-kernel ];
   boot.kernelModules = [
     "t1_cfgsel"

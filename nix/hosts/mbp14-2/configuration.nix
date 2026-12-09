@@ -110,7 +110,7 @@
   hardware.usb-modeswitch.enable = true;
 
   # 内蔵 Wi-Fi (BCM43602, 14e4:43ba) の nvram は再配布を避けるためこの公開 repo には含めない
-  # 非公開の Forgejo repo (archfill/macbookpro14-2) で管理し、実機の /lib/firmware/brcm/brcmfmac43602-pcie.txt に配置する
+  # 非公開の別管理とし、実機の /lib/firmware/brcm/brcmfmac43602-pcie.txt に配置する
   # (firmware_class.path に無いファイルはカーネルが自動で /lib/firmware にフォールバックする)
 
   # DMS が evdev で Caps Lock / Num Lock を読む (OSD・ロック画面の Caps Lock 警告) ため。
