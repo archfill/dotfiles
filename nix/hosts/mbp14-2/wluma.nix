@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  # 画面の明るさを環境光センサーに合わせて自動で変える (wluma)。
+  # 画面とキーボードの明るさを環境光センサーに合わせて自動で変える (wluma)。
   # センサーはカメラ横のもので、T1 経由で hid_sensor_als が IIO デバイス (als) として出す。
   # 手動で明るさを変えると、その環境光での好みとして学習する。
   # 明るさは systemd-logind (D-Bus) 経由で変えるので、video グループや udev ルールは要らない
@@ -28,6 +28,14 @@
           path = "/sys/class/backlight/acpi_video0";
           # 画面の内容は見ず、環境光だけで決める (画面の取り込みをしない)
           capturer = "none";
+        }
+      ];
+      # キーボードのバックライトも同じ環境光で学習する。手動での調整は Touch Bar の
+      # キーボード明るさボタン (Fn を押してメディア表示にしたとき) で行える
+      keyboard = [
+        {
+          name = "keyboard-apple";
+          path = "/sys/class/leds/spi::kbd_backlight";
         }
       ];
     };
