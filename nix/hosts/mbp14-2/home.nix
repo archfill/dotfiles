@@ -20,4 +20,10 @@
   xdg.configFile."dms".source = lib.mkForce
     (config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/dotfiles/.config/dms-mbp14-2");
+
+  # SSH の設定 (1Password SSH agent)。macOS 版 (.ssh/config) と同じく接続先は含めず、
+  # ~/.ssh/config.d/private (1Password のセキュアノートが原本) を Include する
+  home.file.".ssh/config".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/dotfiles/.ssh/config-mbp14-2";
 }
