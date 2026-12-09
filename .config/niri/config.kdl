@@ -40,6 +40,11 @@ input {
 
 prefer-no-csd
 
+// 蓋を開けたときにキー入力を待たず自動でモニターを点灯する (Mac 風)
+switch-events {
+    lid-open { spawn "niri" "msg" "action" "power-on-monitors"; }
+}
+
 // Niri normally starts graphical-session.target, so only start Fcitx here.
 spawn-sh-at-startup "pgrep -u \"$USER\" -x fcitx5 >/dev/null || exec fcitx5 -d"
 
