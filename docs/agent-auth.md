@@ -16,7 +16,7 @@ agent-auth run -- pi
 Pi は起動時の注入ではなく、key を必要なときに `agent-auth read` で取り出す（[Pi の key](#pi-の-key)）。
 
 この機能は実装と手順のみ。実際の token 登録・Keychain アクセス・認証・Nix の反映は自動実行しない。
-全 darwin host の Home Manager が `~/.local/bin/agent-auth` を配置する。
+全 darwin host と Linux host の Home Manager が `~/.local/bin/agent-auth` を配置する。
 参照ファイルの example を配置するのは Mac mini だけ。
 
 ## 1. Service Account を用意する
@@ -62,6 +62,24 @@ GUI で登録した後、item の Access Control で必要に応じて `/usr/bin
 この wrapper は Keychain をパスワードで自動解除しない。初回やアクセス設定によっては GUI 承認が必要。
 「毎回承認不要」を実現するには実機の Keychain Access Control を確認する必要がある。
 
+## Linux（Secret Service）
+
+Linux では token を macOS の Keychain ではなく Secret Service（gnome-keyring など、libsecret 経由）に置く。
+Home Manager（`nix/modules/linux.nix`）が `secret-tool`（libsecret）と `~/.local/bin/agent-auth` を配置する。
+
+token の登録（人が一度だけ）。token は対話入力で渡し、引数・シェル履歴に残さない。
+
+```bash
+secret-tool store --label='agent-auth service account' \
+  service com.archfill.agent-auth.service-account account "$(id -un)"
+```
+
+- `op` は PATH を信用せず、`/run/wrappers/bin/op`、`/run/current-system/sw/bin/op`、`/usr/bin/op`、`/usr/local/bin/op` の順に探す。
+- `secret-tool` も同様に PATH を使わず、`/etc/profiles/per-user/<user>/bin`、`/run/current-system/sw/bin`、`~/.nix-profile/bin`、`/usr/bin` から探す。
+- keyring はデスクトップログインで解除される。SSH のみでロック中なら取得に失敗する。`agent-auth unlock` は macOS 専用でエラーになる。
+- `env.refs` は repo の `.config/agent-auth/env.refs.example` を `~/.config/agent-auth/env.refs` にコピーして作る。
+- `agent-auth check` で token 取得と `op whoami` を確認する。
+
 ## 3. ハーネスに渡す参照を設定する
 
 Home Manager 反映後:
@@ -86,6 +104,18 @@ API key を使うハーネスなら `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` な�
 平文 credentials、`OP_*`、PATH / HOME / interpreter 設定、重複した変数、参照内の変数展開・引用符は拒否する。
 各行は `NAME=op://vault/item/field` の単純な形式で書く。vault / item 名にスペースは使用できる。
 デフォルトの example はコメントだけなので、設定前の run は明確なエラーで終了する。
+
+エディタを開かずに `agent-auth refs` でも編集できる（token / Keychain / `op` には触れない）。
+
+```bash
+agent-auth refs list                                  # 設定済みの NAME=op://... を表示
+agent-auth refs set GITHUB_PAT 'op://Agents/GitHub Codex MCP/token'   # 追加または置換
+agent-auth refs unset GITHUB_PAT                      # 削除（無ければ rc=1）
+```
+
+`set` は検証（上記と同じルール）に通った場合だけ書き込み、コメント・空行・他の行の順序は保つ。
+`env.refs` が無ければ同じディレクトリの `env.refs.example` を元に作成する。ファイルは 0600 で原子的に置き換える。
+`--env-file` で対象ファイルを変更できる。
 
 ## 4. 確認して起動する
 
@@ -137,8 +167,7 @@ Pi は `~/.pi/agent/auth.json` の `key` に `!` で始まる command を書く�
   シェル関数を通らない起動も `~/.local/bin` を探すため、絶対パスは書かない。
 - `read` は Keychain の解除を求めない。ロックされていれば失敗し、Pi はその key を再起動まで未解決として扱う。
 - `pi auth login <provider> --api-key` を実行すると、この項目が平文の key で上書きされる。使わない。
-- auth.json の key は `models.json` の `apiKey`（`$ZAI_API_KEY` など）より優先される。Linux は従来どおり
-  環境変数（`STRATA_API_KEY_FILE`）で渡す。
+- auth.json の key は `models.json` の `apiKey`（`$ZAI_API_KEY` など）より優先される。macOS と Linux で同じ auth.json 方式を使う。
 - Pi の道具（bash など）からも `agent-auth read` は実行できる。key が子プロセスの環境変数に見えなくなるだけで、
   Pi の中の道具に対する境界ではない。
 

@@ -25,6 +25,7 @@
     gettext
     imagemagick
     less
+    libsecret
     matugen
     mpv
     p7zip
@@ -78,4 +79,10 @@
 
   # Linux でもフォント認識を有効化 (macOS 側と同じく fonts.fontconfig は
   # nix/modules/common.nix で enable 済みなので追記不要)。
+
+  # Pi の ~/.pi/agent/auth.json に書く `!agent-auth read <NAME>` を PATH で解決させる。
+  # Rovehelm などシェル関数を通らない起動も ~/.local/bin を探すため、絶対パスを書かずに済む。
+  home.file.".local/bin/agent-auth".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/dotfiles/.local/bin/agent-auth";
 }
