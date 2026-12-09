@@ -28,6 +28,16 @@ output "eDP-1" {
     scale 1.25
 }
 
+// トラックパッドを Mac に近い操作感にする (touchpad はトラックパッドのある mbp14-2 にだけ効く)
+// tap: タップでクリック / dwt: キー入力中はトラックパッドを無効化 / natural-scroll: ナチュラルスクロール
+input {
+    touchpad {
+        tap
+        dwt
+        natural-scroll
+    }
+}
+
 prefer-no-csd
 
 // Niri normally starts graphical-session.target, so only start Fcitx here.
