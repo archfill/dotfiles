@@ -1,0 +1,113 @@
+--- a/applesmc/applesmc.c
++++ b/applesmc/applesmc.c
+@@ -35,6 +35,8 @@
+ #include <linux/bits.h>
+ #include <asm/barrier.h>
+ 
++#include "sbs_hook.h"
++
+ /* data port used by Apple SMC */
+ #define APPLESMC_DATA_PORT	0x300
+ /* command/status port used by Apple SMC */
+@@ -1420,6 +1422,84 @@
+ 	.read_string = applesmc_hwmon_read_string,
+ };
+ 
++/*
++ * Battery charge limit (SMC key BCLM, ui8 percent), exposed as
++ * charge_control_end_threshold on the SBS battery through the sbs hook API.
++ * Based on applesmc-next (https://github.com/c---/applesmc-next).
++ */
++#define CHARGE_END_KEY		"BCLM"
++
++static bool applesmc_has_charge_limit;
++
++static ssize_t charge_control_end_threshold_show(struct device *dev,
++				struct device_attribute *attr, char *buf)
++{
++	u8 val;
++	int ret;
++
++	ret = applesmc_read_key(CHARGE_END_KEY, &val, 1);
++	if (ret)
++		return ret;
++
++	return sysfs_emit(buf, "%u\n", val);
++}
++
++static ssize_t charge_control_end_threshold_store(struct device *dev,
++	struct device_attribute *attr, const char *buf, size_t count)
++{
++	u8 val;
++	int ret;
++
++	/* Lower limit of 10% as in applesmc-next */
++	if (kstrtou8(buf, 10, &val) || val < 10 || val > 100)
++		return -EINVAL;
++
++	ret = applesmc_write_key(CHARGE_END_KEY, &val, 1);
++	if (ret)
++		return ret;
++
++	return count;
++}
++
++static DEVICE_ATTR_RW(charge_control_end_threshold);
++
++static int applesmc_battery_add(struct power_supply *battery,
++				struct acpi_battery_hook *hook)
++{
++	return device_create_file(&battery->dev,
++				  &dev_attr_charge_control_end_threshold);
++}
++
++static int applesmc_battery_remove(struct power_supply *battery,
++				   struct acpi_battery_hook *hook)
++{
++	device_remove_file(&battery->dev,
++			   &dev_attr_charge_control_end_threshold);
++	return 0;
++}
++
++static struct acpi_battery_hook applesmc_battery_hook = {
++	.add_battery = applesmc_battery_add,
++	.remove_battery = applesmc_battery_remove,
++	.name = "AppleSMC Battery Charge Limit",
++};
++
++static void applesmc_battery_init(void)
++{
++	if (applesmc_has_key(CHARGE_END_KEY, &applesmc_has_charge_limit) ||
++	    !applesmc_has_charge_limit) {
++		applesmc_has_charge_limit = false;
++		return;
++	}
++	sbs_hook_register(&applesmc_battery_hook);
++}
++
++static void applesmc_battery_exit(void)
++{
++	if (applesmc_has_charge_limit)
++		sbs_hook_unregister(&applesmc_battery_hook);
++}
++
+ static int __init applesmc_init(void)
+ {
+ 	int i;
+@@ -1563,6 +1643,8 @@
+ 		goto out_light_ledclass;
+ 	}
+ 
++	applesmc_battery_init();
++
+ 	return 0;
+ 
+ out_light_ledclass:
+@@ -1589,6 +1671,7 @@
+ 
+ static void __exit applesmc_exit(void)
+ {
++	applesmc_battery_exit();
+ 	hwmon_device_unregister(hwmon_dev);
+ 	applesmc_release_key_backlight();
+ 	applesmc_release_light_sensor();

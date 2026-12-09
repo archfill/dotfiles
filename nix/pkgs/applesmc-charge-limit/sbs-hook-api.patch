@@ -1,0 +1,198 @@
+--- a/sbs/sbs.c
++++ b/sbs/sbs.c
+@@ -25,6 +25,7 @@
+ #include <acpi/battery.h>
+ 
+ #include "sbshc.h"
++#include "sbs_hook.h"
+ 
+ #define ACPI_SBS_DEVICE_NAME		"Smart Battery System"
+ #define ACPI_BATTERY_DIR_NAME		"BAT%i"
+@@ -86,6 +87,7 @@
+ 	struct acpi_smb_hc *hc;
+ 	struct mutex lock;
+ 	struct acpi_battery battery[MAX_SBS_BAT];
++	struct list_head list;
+ 	u8 batteries_supported:4;
+ 	u8 manager_present:1;
+ 	u8 charger_present:1;
+@@ -518,6 +520,115 @@
+ 	return result;
+ }
+ 
++/*
++ * Battery hook API (from applesmc-next): lets applesmc add the
++ * charge_control_* attributes to the SBS battery, like battery_hook_register()
++ * does for the ACPI battery driver.
++ */
++static LIST_HEAD(acpi_sbs_list);
++static LIST_HEAD(battery_hook_list);
++static DEFINE_MUTEX(hook_mutex);
++
++static void __battery_hook_unregister(struct acpi_battery_hook *hook, int lock)
++{
++	struct acpi_sbs *sbs;
++	int id;
++
++	if (lock)
++		mutex_lock(&hook_mutex);
++	list_for_each_entry(sbs, &acpi_sbs_list, list) {
++		for (id = 0; id < MAX_SBS_BAT; id++) {
++			if (sbs->battery[id].bat)
++				hook->remove_battery(sbs->battery[id].bat, hook);
++		}
++	}
++	list_del(&hook->list);
++	if (lock)
++		mutex_unlock(&hook_mutex);
++	pr_info("extension unregistered: %s\n", hook->name);
++}
++
++void sbs_hook_unregister(struct acpi_battery_hook *hook)
++{
++	__battery_hook_unregister(hook, 1);
++}
++EXPORT_SYMBOL_GPL(sbs_hook_unregister);
++
++void sbs_hook_register(struct acpi_battery_hook *hook)
++{
++	struct acpi_sbs *sbs;
++	int id;
++
++	mutex_lock(&hook_mutex);
++	INIT_LIST_HEAD(&hook->list);
++	list_add(&hook->list, &battery_hook_list);
++	list_for_each_entry(sbs, &acpi_sbs_list, list) {
++		for (id = 0; id < MAX_SBS_BAT; id++) {
++			if (sbs->battery[id].bat &&
++			    hook->add_battery(sbs->battery[id].bat, hook)) {
++				pr_err("extension failed to load: %s", hook->name);
++				__battery_hook_unregister(hook, 0);
++				goto end;
++			}
++		}
++	}
++	pr_info("new extension: %s\n", hook->name);
++end:
++	mutex_unlock(&hook_mutex);
++}
++EXPORT_SYMBOL_GPL(sbs_hook_register);
++
++static void battery_hook_add_battery(struct acpi_sbs *sbs, int id)
++{
++	struct acpi_battery_hook *hook, *tmp;
++
++	if (!sbs->battery[id].bat)
++		return;
++	mutex_lock(&hook_mutex);
++	list_for_each_entry_safe(hook, tmp, &battery_hook_list, list) {
++		if (hook->add_battery(sbs->battery[id].bat, hook)) {
++			pr_err("error in extension, unloading: %s", hook->name);
++			__battery_hook_unregister(hook, 0);
++		}
++	}
++	mutex_unlock(&hook_mutex);
++}
++
++static void battery_hook_remove_battery(struct acpi_sbs *sbs, int id)
++{
++	struct acpi_battery_hook *hook;
++
++	if (!sbs->battery[id].bat)
++		return;
++	mutex_lock(&hook_mutex);
++	list_for_each_entry(hook, &battery_hook_list, list)
++		hook->remove_battery(sbs->battery[id].bat, hook);
++	mutex_unlock(&hook_mutex);
++}
++
++static void battery_hook_add_sbs(struct acpi_sbs *sbs)
++{
++	mutex_lock(&hook_mutex);
++	list_add(&sbs->list, &acpi_sbs_list);
++	mutex_unlock(&hook_mutex);
++}
++
++static void battery_hook_remove_sbs(struct acpi_sbs *sbs)
++{
++	mutex_lock(&hook_mutex);
++	list_del_init(&sbs->list);
++	mutex_unlock(&hook_mutex);
++}
++
++static void battery_hook_exit(void)
++{
++	struct acpi_battery_hook *hook, *tmp;
++
++	list_for_each_entry_safe(hook, tmp, &battery_hook_list, list)
++		__battery_hook_unregister(hook, 1);
++	mutex_destroy(&hook_mutex);
++}
++
+ /* Smart Battery */
+ static int acpi_battery_add(struct acpi_sbs *sbs, int id)
+ {
+@@ -554,6 +665,7 @@
+ 		battery->bat = NULL;
+ 		goto end;
+ 	}
++	battery_hook_add_battery(sbs, id);
+ 
+       end:
+ 	pr_info("%s [%s]: Battery Slot [%s] (battery %s)\n",
+@@ -566,6 +678,7 @@
+ {
+ 	struct acpi_battery *battery = &sbs->battery[id];
+ 
++	battery_hook_remove_battery(sbs, id);
+ 	if (battery->bat)
+ 		power_supply_unregister(battery->bat);
+ }
+@@ -643,6 +756,8 @@
+ 		return -ENOMEM;
+ 
+ 	mutex_init(&sbs->lock);
++	INIT_LIST_HEAD(&sbs->list);
++	battery_hook_add_sbs(sbs);
+ 
+ 	platform_set_drvdata(pdev, sbs);
+ 
+@@ -685,6 +800,7 @@
+ 	for (id = 0; id < MAX_SBS_BAT; ++id)
+ 		acpi_battery_remove(sbs, id);
+ 	acpi_charger_remove(sbs);
++	battery_hook_remove_sbs(sbs);
+ 	mutex_unlock(&sbs->lock);
+ 	mutex_destroy(&sbs->lock);
+ 	kfree(sbs);
+@@ -712,4 +828,15 @@
+ 	},
+ };
+ 
+-module_platform_driver(acpi_sbs_driver);
++static int __init acpi_sbs_driver_init(void)
++{
++	return platform_driver_register(&acpi_sbs_driver);
++}
++module_init(acpi_sbs_driver_init);
++
++static void __exit acpi_sbs_driver_exit(void)
++{
++	platform_driver_unregister(&acpi_sbs_driver);
++	battery_hook_exit();
++}
++module_exit(acpi_sbs_driver_exit);
+--- /dev/null
++++ b/sbs/sbs_hook.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* Battery hook API exported by the patched sbs driver (see sbs-hook-api.patch) */
++#ifndef __SBS_HOOK_H
++#define __SBS_HOOK_H
++
++#include <acpi/battery.h>
++
++void sbs_hook_register(struct acpi_battery_hook *hook);
++void sbs_hook_unregister(struct acpi_battery_hook *hook);
++
++#endif
