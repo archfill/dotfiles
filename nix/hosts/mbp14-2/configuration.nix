@@ -47,6 +47,16 @@
   # Broadcom / FaceTime カメラのファームウェア用
   nixpkgs.config.allowUnfree = true;
 
+  # Wayland ネイティブで動かし、fcitx5 の日本語入力を Wayland IME 経由で通す
+  environment.systemPackages = [
+    (pkgs.google-chrome.override {
+      commandLineArgs = [
+        "--ozone-platform=wayland"
+        "--enable-wayland-ime=true"
+      ];
+    })
+  ];
+
   # 電源まわり。GNOME 由来の power-profiles-daemon は tlp と競合するので止める
   powerManagement.enable = true;
   services.thermald.enable = true;
