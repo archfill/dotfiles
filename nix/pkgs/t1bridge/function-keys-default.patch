@@ -1,0 +1,25 @@
+--- a/crates/t1-touchbar/src/builtin_renderer.rs
++++ b/crates/t1-touchbar/src/builtin_renderer.rs
+@@ -1037,7 +1037,8 @@
+             stock,
+             touch_id,
+             gestures: GestureEngine::new(settings),
+-            fn_pressed: false,
++            // dotfiles: show the function row by default; Fn switches to media controls
++            fn_pressed: true,
+             wait_for_touch_release: false,
+             pressed: None,
+             repeat: None,
+@@ -1081,8 +1082,10 @@
+         overlay_state: Option<OverlayState>,
+         now: Duration,
+     ) -> Result<InputOutcome, BuiltinRendererError> {
+-        let mut redraw = self.fn_pressed != frame.fn_pressed;
+-        self.fn_pressed = frame.fn_pressed;
++        // dotfiles: invert Fn so the function row is the default layer
++        let fn_visible = !frame.fn_pressed;
++        let mut redraw = self.fn_pressed != fn_visible;
++        self.fn_pressed = fn_visible;
+         let contacts = frame
+             .contacts
+             .iter()

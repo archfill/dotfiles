@@ -1,0 +1,19 @@
+--- a/crates/t1-touchbar-hw/src/service.rs
++++ b/crates/t1-touchbar-hw/src/service.rs
+@@ -491,6 +491,16 @@
+             }
+             FnRead::Idle => {}
+         }
++    } else {
++        // dotfiles: keyd grabs the Apple SPI Keyboard (EVIOCGRAB), so Fn events never
++        // reach this descriptor. The kernel still tracks the key state, so poll it on
++        // every loop wakeup (at most INPUT_WAIT_MS apart); unchanged state emits nothing.
++        let pressed = function.pressed().map_err(|_| ServiceError::Input)?;
++        if let Some(frame) = input_state.set_fn_pressed(origin.elapsed(), pressed)
++            && let Some(active) = connection.as_mut()
++        {
++            active.queue_input(&frame, dimensions);
++        }
+     }
+     Ok(())
+ }

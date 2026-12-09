@@ -17,6 +17,15 @@ rustPlatform.buildRustPackage {
   pname = "t1bridge";
   inherit (source) version src;
 
+  # Touch Bar を既定でファンクションキー (Esc / F1〜F12) 表示にし、
+  # Fn を押している間だけメディア表示に切り替える (上流は逆で、設定項目もない)
+  # keyd が内蔵キーボードを占有 (EVIOCGRAB) すると Fn のイベントが届かないため、
+  # Fn の押下状態をループごとに直接読みに行く
+  patches = [
+    ./function-keys-default.patch
+    ./fn-state-poll.patch
+  ];
+
   cargoLock = {
     lockFile = "${source.src}/Cargo.lock";
   };
