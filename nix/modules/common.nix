@@ -145,7 +145,6 @@ in
     clippy       # 同上
 
     # ─── Build / task runners ────────────────────────────────────────
-    gcc          # Rust crates のリンク時に必要な cc を提供
     tree-sitter  # nvim-treesitter (main) のパーサービルドに必要な tree-sitter-cli
     gnumake      # GNU Make 4.x (macOS /usr/bin/make は GPL ライセンス
                  # 問題で 3.81 から更新されない。.RECIPEPREFIX / $(file) 等
@@ -197,6 +196,10 @@ in
     # `agy` コマンドを提供する。認証情報は初回起動時に設定する。
     antigravity-cli
 
+  ] ++ lib.optionals pkgs.stdenv.isLinux [
+    # Rust crates のリンク時に必要な cc を提供。macOS は Xcode の clang
+    # (/usr/bin/cc) を使う (gcc が cc を上書きすると SDK のライブラリが見えない)
+    gcc
   ] ++ lib.optionals config.dotfiles.managedAgentCli.enable [
     # Anthropic 公式 Claude Code CLI。公式 download service の prebuilt
     # native binary を固定 (native installer と同じ配布物)。npm -g や
