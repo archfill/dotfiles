@@ -30,7 +30,7 @@ Use `make nix-rebuild` after Nix and `nh` are already available. This is the nor
 make nix-rebuild
 ```
 
-For the dedicated agent Mac mini, first follow the [independent CLI deployment guide for the existing `archfill` user](docs/agent-machine.md). Claude Code, Codex, Pi, and Devin are deployed through a separate profile, not by `make nix-rebuild` alone.
+For the dedicated agent Mac mini, first follow the [independent CLI deployment guide for the existing `archfill` user](docs/agent-machine.md). Claude Code, Codex, and Pi are deployed through a separate profile, not by `make nix-rebuild` alone.
 
 The Mac mini M1 configuration uses the macOS account `archfill` (`/Users/archfill`) and is named `archfill-to-Mac-mini-M1` (`nix/hosts/archfill-to-Mac-mini-M1/`). Set the Mac mini’s `LocalHostName` to this name before running `make nix-rebuild`:
 
@@ -68,7 +68,7 @@ After `make init` has applied the Nix/Home Manager configuration, `nh` is provid
 ```bash
 make nix-rebuild      # Apply the Nix flake through nh
 make nix-diff         # Preview the next Nix switch
-make nix-update       # Update Claude Code / Codex / Cursor Agent / Origin / Pi / Devin / Grok Build / ChatGPT, flake.lock, and switch
+make nix-update       # Update Claude Code / Codex / Cursor Agent / Origin / Pi / Grok Build / ChatGPT, flake.lock, and switch
 make nix-clean        # Keep the latest 5 generations
 make config           # Configure Git user settings
 make status           # Check status

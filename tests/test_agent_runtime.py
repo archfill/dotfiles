@@ -131,7 +131,7 @@ class DeploymentTests(unittest.TestCase):
         with patch.object(runtime, "run") as commands, \
                 patch.dict(os.environ, {"ANTHROPIC_API_KEY": "secret", "OPENAI_API_KEY": "secret"}):
             runtime.smoke(self.store)
-        self.assertEqual(commands.call_count, 4)
+        self.assertEqual(commands.call_count, len(runtime.COMMANDS))
         for call in commands.call_args_list:
             self.assertEqual(call.kwargs["timeout"], 45)
             self.assertNotIn("ANTHROPIC_API_KEY", call.kwargs["env"])

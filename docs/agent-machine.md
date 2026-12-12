@@ -7,7 +7,7 @@ Mac Studio / Linux の既存管理方式は変更しない。
 ## 実行の目的
 
 スマホ等の ChatGPT から依頼し、Mac mini 上の Codex / ローカル実行環境が開発を行う。
-必要に応じて Claude Code / Pi / Devin 等のハーネスを子プロセスとして呼び出す。
+必要に応じて Claude Code / Pi 等のハーネスを子プロセスとして呼び出す。
 人の SSH 接続はサーバー管理用で、ハーネス利用の前提にしない。
 
 CLI は `/opt/agent-runtime/profile/bin` の executable として提供する。
@@ -30,7 +30,7 @@ Keychain がロック中・item が利用不可ならハーネスは失敗し、
 | 対象 | 更新方法 |
 | --- | --- |
 | macOS・サービス・基盤 | `archfill` が `make nix-rebuild` (必要時だけ管理者認証) |
-| Claude Code / Codex / Pi / Devin と基本作業ツール | `archfill` が独立した `agent-runtime` を prepare → 明示承認して apply |
+| Claude Code / Codex / Pi と基本作業ツール | `archfill` が独立した `agent-runtime` を prepare → 明示承認して apply |
 | コード・ビルド・プロジェクト依存 | 同じ `archfill` で作業。worktree / lockfile / 必要に応じて `nix develop` |
 | 認証情報・CLI 設定 | 既存の設定を継続。必要な認証情報は 1Password から供給 |
 
@@ -127,7 +127,7 @@ Home Manager が `/opt/agent-runtime/profile/bin` を session PATH に追加す�
 
 ```bash
 whoami                         # archfill
-command -v claude codex pi devin grok cursor-agent origin
+command -v claude codex pi grok cursor-agent origin
 claude --version
 codex --version
 pi --version
@@ -151,7 +151,6 @@ PATH を明示し、CLI executable は `/opt/agent-runtime/profile/bin/claude` �
 そのタスクの全プロセスを同じ世代で起動する。
 
 同じ HOME を使うため、既存の CLI 設定・ログイン情報・1Password 連携はそのまま利用する。
-Devin の `auto_update: false` 設定も既存の Home Manager 配置を使う。
 認証、Git checkout、ビルド・テスト、必要な CLI hooks を代表的な repo で検証する。
 `--version` の smoke test は認証や実際のエージェント動作まで保証しない。
 
@@ -160,7 +159,7 @@ Devin の `auto_update: false` 設定も既存の Home Manager 配置を使う�
 1. 既存 clone で定義を更新して差分をレビューする。
 
    ```bash
-   make claude-update codex-update pi-update devin-update
+   make claude-update codex-update pi-update
    git diff -- nix/pkgs
    # 基本作業ツールも更新するときだけ、依存更新をレビューする:
    # nix flake update --flake path:./nix

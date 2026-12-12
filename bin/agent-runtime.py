@@ -14,7 +14,7 @@ import tempfile
 
 DIRECTORY = Path("/opt/agent-runtime")
 FLAKE = Path(__file__).resolve().parent.parent / "nix"
-COMMANDS = ("claude", "codex", "pi", "devin")
+COMMANDS = ("claude", "codex", "pi")
 STORE_PATH = re.compile(r"/nix/store/[a-z0-9]{32}-agent-runtime")
 
 

@@ -11,7 +11,7 @@
 	cursor-agent-update cursor-agent-bump \
 	grok-build-update grok-build-bump \
 	origin-update origin-bump \
-	pi-update pi-bump devin-update devin-bump \
+	pi-update pi-bump \
 	chatgpt-update claude-desktop-update \
 	rebuild diff rebuild-bootloader \
 	hyprland-status monitors monitors-auto monitors-single monitors-dual \
@@ -141,7 +141,7 @@ NH_TARGET := $(shell uname -s | grep -qi darwin && echo darwin || ([ -e /etc/NIX
 # 公式配布物 (origin / grok-build / cursor-agent は prebuilt tarball、
 # chatgpt / claude-desktop は .deb) を再取得する。
 # chatgpt / claude-desktop は Linux 専用パッケージなので macOS では更新しない。
-NIX_UPDATE_DEPS := claude-update codex-update cursor-agent-update grok-build-update origin-update pi-update devin-update
+NIX_UPDATE_DEPS := claude-update codex-update cursor-agent-update grok-build-update origin-update pi-update
 ifneq "$(NH_TARGET)" "darwin"
 NIX_UPDATE_DEPS := $(NIX_UPDATE_DEPS) chatgpt-update claude-desktop-update
 endif
@@ -165,7 +165,7 @@ nix-update: $(NIX_UPDATE_DEPS) ## AI CLI と flake.lock を更新してから sw
 	nh $(NH_TARGET) switch $(NIX_UPDATE_ARGS) $(NIX_FLAKE_REF)
 
 # エージェント専用 Mac mini: CLI 配備は darwin switch と独立。
-# 更新は管理ユーザーの clone で make claude-update codex-update pi-update devin-update
+# 更新は管理ユーザーの clone で make claude-update codex-update pi-update
 # を実行して差分をレビューする。prepare は既存の lock を変更しない。
 agent-prepare: ## CLI 候補をビルド・起動確認 (稼働 profile は変更しない)
 	@python3 ./bin/agent-runtime.py prepare
@@ -196,11 +196,6 @@ pi-update: ## Pi coding agent の最新 release を取得して Nix package 定�
 	@bash ./bin/pi-update.sh $(VERSION)
 
 pi-bump: pi-update ## Alias (usage: make pi-bump VERSION=0.84.2)
-
-devin-update: ## Devin CLI の最新版を Nix package 定義へ反映
-	@bash ./bin/devin-update.sh $(VERSION)
-
-devin-bump: devin-update ## Alias (usage: make devin-bump VERSION=3000.10.27)
 
 cursor-agent-update: ## Cursor CLI の最新版を Nix package 定義へ反映
 	@bash ./bin/cursor-agent-update.sh $(VERSION)

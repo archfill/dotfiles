@@ -220,13 +220,6 @@ in
     # prebuilt を固定。npm -g は不採用。更新は `make pi-update`。
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pi
 
-    # Cognition 公式 Devin CLI。static.devin.ai の versioned prebuilt
-    # native binary を固定し、`devin` コマンドを提供。バックグラウンド
-    # 自己更新は ~/.config/devin/config.json の auto_update: false で
-    # 無効化 (Nix がバージョンを所有)。更新は `make devin-update` または
-    # `make nix-update` で行う。
-    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.devin
-
     # xAI 公式 Grok Build CLI (`grok` / `agent`)。公式 prebuilt binary を
     # https://x.ai/cli/stable の stable ポインタで固定。nixpkgs にもあるが
     # stable への同日追従を優先して自前 packages にする。SuperGrok /
@@ -422,12 +415,6 @@ in
   home.file.".ideavimrc".source =
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/dotfiles/.ideavimrc";
-
-  # Devin CLI 設定。Nix がバージョンを所有するため、バックグラウンドの
-  # 自己更新 (auto_update) を無効化しておく。更新は `make devin-update`。
-  xdg.configFile."devin/config.json".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/dotfiles/.config/devin/config.json";
 
   home.file.".mmcp.json".source =
     config.lib.file.mkOutOfStoreSymlink

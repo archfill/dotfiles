@@ -115,7 +115,6 @@
                 nixpkgs.lib.getName pkg == "claude-code"
                 || nixpkgs.lib.getName pkg == "chatgpt"
                 || nixpkgs.lib.getName pkg == "claude-desktop"
-                || nixpkgs.lib.getName pkg == "devin"
                 || nixpkgs.lib.getName pkg == "origin"
                 || nixpkgs.lib.getName pkg == "grok-build"
                 || nixpkgs.lib.getName pkg == "cursor-agent";
@@ -130,7 +129,6 @@
               codex = pkgs.callPackage ./pkgs/codex { };
               gh = pkgs.callPackage ./pkgs/gh { };
               pi = pkgs.callPackage ./pkgs/pi { };
-              devin = pkgs.callPackage ./pkgs/devin { };
               origin = pkgs.callPackage ./pkgs/origin { };
               grok-build = pkgs.callPackage ./pkgs/grok-build { };
               cursor-agent = pkgs.callPackage ./pkgs/cursor-agent { };

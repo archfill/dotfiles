@@ -30,7 +30,7 @@ Nix と `nh` が使える状態なら、通常運用は `make nix-rebuild` で�
 make nix-rebuild
 ```
 
-Mac mini のエージェント専用運用では、先に [既存ユーザー `archfill` での独立 CLI 配備手順](docs/agent-machine.md)を実施してください。Claude Code / Codex / Pi / Devin は独立 profile で配備し、`make nix-rebuild` だけでは導入されません。
+Mac mini のエージェント専用運用では、先に [既存ユーザー `archfill` での独立 CLI 配備手順](docs/agent-machine.md)を実施してください。Claude Code / Codex / Pi は独立 profile で配備し、`make nix-rebuild` だけでは導入されません。
 
 Mac mini M1 は macOS アカウント `archfill`（`/Users/archfill`）を使用し、構成名は `archfill-to-Mac-mini-M1`（`nix/hosts/archfill-to-Mac-mini-M1/`）です。Mac mini 本体の `LocalHostName` をこの名前に合わせてから `make nix-rebuild` を実行してください。
 
