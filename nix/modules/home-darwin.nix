@@ -5,6 +5,9 @@
 # - modules/darwin-system.nix → nix-darwin system モジュール (homebrew 等)
 # - 本ファイル                → home-manager の Darwin 固有 user 設定
 # home.username / home.homeDirectory は nix-darwin の users.users から自動設定される。
+let
+  diskCleanup = pkgs.callPackage ../pkgs/disk-cleanup { };
+in
 {
   # system Rubyに依存せず、通常のshellと`flutter doctor`から利用する
   # iOS / Flutter開発ツール。
@@ -69,4 +72,29 @@
   home.file.".local/bin/agent-auth".source =
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/dotfiles/.local/bin/agent-auth";
+
+  # 作り直せるキャッシュ (Docker の古い image / build cache、pnpm store、uv cache) を週 1 回
+  # (日曜 12:00) 消す。眠っていたら起床時に走る。RunAtLoad は付けない (switch のたびに走らせない)。
+  # colima・docker・pnpm・uv を PATH から探す。詳細は pkgs/disk-cleanup/disk-cleanup.sh。
+  launchd.agents."disk-cleanup" = {
+    enable = true;
+    config = {
+      Label = "com.archfill.disk-cleanup";
+      ProgramArguments = [ "${diskCleanup}/bin/disk-cleanup" ];
+      EnvironmentVariables = {
+        PATH = "/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+        HOME = config.home.homeDirectory;
+      };
+      StartCalendarInterval = [
+        {
+          Weekday = 0;
+          Hour = 12;
+          Minute = 0;
+        }
+      ];
+      ProcessType = "Background";
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/disk-cleanup.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/disk-cleanup.log";
+    };
+  };
 }

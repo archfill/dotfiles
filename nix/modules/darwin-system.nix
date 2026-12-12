@@ -324,4 +324,40 @@ in
     launchctl asuser "$(id -u -- ${primaryUser})" sudo --user=${primaryUser} -- \
       /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
   '';
+
+  # ─── 古い Nix の世代の掃除 ────────────────────────────────────────
+  # Determinate Nix で nix.enable = false のため nix.gc は使えない。代わりに root の daemon で
+  # nh clean を週 1 回 (日曜 11:00) 動かし、世代を 5 つ残して古いものと store のゴミを消す。
+  # --no-gcroots: direnv や result リンクの dev 環境は消さない (それは手動の make nix-clean で)。
+  launchd.daemons."nix-clean".serviceConfig = {
+    Label = "com.archfill.nix-clean";
+    ProgramArguments = [
+      "${pkgs.nh}/bin/nh"
+      "clean"
+      "all"
+      "--keep"
+      "5"
+      "--no-gcroots"
+    ];
+    EnvironmentVariables = {
+      PATH = "/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+    };
+    StartCalendarInterval = [
+      {
+        Weekday = 0;
+        Hour = 11;
+        Minute = 0;
+      }
+    ];
+    ProcessType = "Background";
+    StandardOutPath = "/var/log/nix-clean.log";
+    StandardErrorPath = "/var/log/nix-clean.log";
+  };
+
+  # daemon のログを macOS 標準の newsyslog で回す。1MB を超えたら圧縮して 3 世代残す。
+  # launchd が開きっぱなしにしないので signal は要らない (N)。
+  environment.etc."newsyslog.d/nix-clean.conf".text = ''
+    # logfilename           mode count size(KB) when flags
+    /var/log/nix-clean.log  644  3     1024     *    NJ
+  '';
 }
