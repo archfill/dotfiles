@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "2.1.339";
+  version = "2.1.346";
 
   # Anthropic 公式 download service (native installer と同じ配布物)。
   # 単一の prebuilt native binary が platform 名ごとに置かれている。
@@ -24,10 +24,10 @@ let
 
   # SRI hashes for claude-code v${version}. Refresh: `make claude-update VERSION=...`
   hashes = {
-    "darwin-arm64" = "sha256-DzaBwUJpJsBOL5NV4Tz1dwx3qyKIQtHmy0IMla7aNhQ=";
-    "darwin-x64"   = "sha256-hJmQ/nHkRTFi7hqg3heazjJmFFDR649NY3YXzSdgOoQ=";
-    "linux-x64"    = "sha256-11oY0kEK2eSXWAOs+QE13vdF+iWmdrr4Q4cmXoIlS/4=";
-    "linux-arm64"  = "sha256-aBa4Y4d4af9Iuwy+E/aoGGlneDBr6/aYzY025s2ryQM=";
+    "darwin-arm64" = "sha256-ZfTztscy5CB9KuwzpWJC99VhdN5THHasesWvQC3GITY=";
+    "darwin-x64"   = "sha256-+CogIA2QGkm0L8+6YY6rzOM8b1GFj5YiCrPGY0vGP7o=";
+    "linux-x64"    = "sha256-t2377RtzdRpUhbuNROoVMlhUkJrIIBCncUO2IQwiDQY=";
+    "linux-arm64"  = "sha256-2l5aK4hsXRMizq638YcAf3+0O+1UIOVw2N5/E20vnvs=";
   };
 in
 

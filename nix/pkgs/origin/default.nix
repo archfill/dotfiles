@@ -6,7 +6,7 @@
 }:
 
 let
-  version = "2026.11.30-17-55-23-60289cd";
+  version = "2026.12.10-14-21-52-3332ebe";
 
   # Origin publishes one self-contained binary per (os, arch) at
   # downloads.cursor.com/co/<version>/<os>-<arch>/co.tar.gz.
@@ -23,10 +23,10 @@ let
   # Official installer version and archives. Refresh with
   # `make origin-update` rather than the CLI's `origin update`.
   hashes = {
-    "aarch64-darwin" = "sha256-vBNSxX69sZtdAKf6rDLzpuXGBN2hEWAFvKybM7nJ2Ik=";
-    "x86_64-darwin"  = "sha256-Z5MKvmsohff/eyYhROurmea6ekvmvXoo7F4YxMGLiV8=";
-    "x86_64-linux"   = "sha256-WZX7vO93ExyUn7wnDkuEuJhiT0PsVcn+Y05psdeONL8=";
-    "aarch64-linux"  = "sha256-i666zwFt3rPP6s0op9Adzj7q+awhYpOdmM+lpK0CxQ8=";
+    "aarch64-darwin" = "sha256-CLctT5mXMpVFfvxacXCcqc0fsxbWMd3gjKzcTuPRosg=";
+    "x86_64-darwin"  = "sha256-ngZG9acpRjTqCz+d+5OCR8MVVBwetEYqJjT8pkp4KpQ=";
+    "x86_64-linux"   = "sha256-RgQAIpXsBF316HlwPJMwq5+Mv6ams8GgUGM0+zDlUdI=";
+    "aarch64-linux"  = "sha256-Hnjlnq9jipx0yV76dBqsn2yT7VTPznv/h28EaTbcor8=";
   };
 in
 
