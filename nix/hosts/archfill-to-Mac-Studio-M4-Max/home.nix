@@ -2,6 +2,7 @@
 
 let
   asimov = pkgs.callPackage ../../pkgs/asimov { };
+  strataMac = pkgs.callPackage ../../pkgs/strata-mac { };
 in
 
 # archfill-to-Mac-Studio-M4-Max の home-manager エントリ。
@@ -25,6 +26,9 @@ in
     # mlx-lm は Nix では入れない: nixpkgs の mlx は Metal なし (MLX_BUILD_METAL=false,
     # Metal コンパイラが非 OSS のため) で CPU 専用になる。Metal 付きの PyPI wheel を
     # `uv tool install mlx-lm` で入れる (更新は `uv tool upgrade mlx-lm`)。
+    # strata-metal (Qwen4 GSQ-RCO IQ3_XXS、:10101) を `strata-mac start|stop|status|open|logs` で
+    # 操作する。実体は ~/git/localllm の ops/strata-metal/run.sh。自動起動はしない。
+    strataMac
   ];
 
   # HF のモデル置き場は USB の外付け SSD (Archive、常時接続が前提。未マウント時に
