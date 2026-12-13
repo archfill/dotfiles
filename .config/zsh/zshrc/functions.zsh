@@ -23,6 +23,42 @@ function pi() {
   PI_BG_FEATURES="${PI_BG_FEATURES:-process,delegate}" command pi "$@"
 }
 
+# fj (forgejo-cli) はトークンを keys.json に平文で持ち、環境変数で渡す手段がない。
+# 実行中だけ 1Password から読んだトークンを keys.json に入れ、終了時に消す。
+# use-ssh などトークン以外の設定は keys.json にそのまま残る。
+# remote は ssh://…:2222 なので、その host:port を API の host へ alias する。
+function fj() {
+  local host="${FJ_HOST:-forgejo.archfill.com}"
+  local ref="${FJ_OP_REF:-op://Personal/Forgejo fj/credential}"
+  local dir
+  if [[ "$OSTYPE" == darwin* ]]; then
+    dir="$HOME/Library/Application Support/forgejo-cli.forgejo-cli"
+  else
+    dir="${XDG_DATA_HOME:-$HOME/.local/share}/forgejo-cli"
+  fi
+  local keys="$dir/keys.json"
+
+  local token
+  token="$(op read "$ref")" || { print -u2 "fj: 1Password から $ref を読めませんでした"; return 1; }
+
+  (
+    umask 077
+    mkdir -p "$dir"
+    [[ -s "$keys" ]] || print '{"hosts":{},"aliases":{},"default_ssh":[]}' >"$keys"
+    FJ_TOKEN="$token" jq --arg h "$host" \
+      '.hosts[$h] = {type: "Application", token: env.FJ_TOKEN}
+       | .aliases[$h + ":2222"] = $h' "$keys" >"$keys.tmp" &&
+      mv "$keys.tmp" "$keys"
+  ) || return 1
+  unset token
+
+  {
+    command fj "$@"
+  } always {
+    jq --arg h "$host" 'del(.hosts[$h])' "$keys" >"$keys.tmp" && mv "$keys.tmp" "$keys"
+  }
+}
+
 # ghq のリポジトリを「表示名<TAB>パス」で出す。表示名は ~ 始まり (~/git/kotorae, ~/dotfiles)。
 # ghq は主 root の symlink を解決して返すので、主 root 配下は設定上のパス (~/git) に戻す。
 function _ghq_candidates() {
