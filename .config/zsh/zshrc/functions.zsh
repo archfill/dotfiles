@@ -23,8 +23,34 @@ function pi() {
   PI_BG_FEATURES="${PI_BG_FEATURES:-process,delegate}" command pi "$@"
 }
 
+# fj() のトークン取得: 鍵置き場にあればそこから、無ければ 1Password から読んで鍵置き場へ写す。
+# 書き込み時もトークンを argv に載せない (security -i / secret-tool は stdin で受ける)。
+function _fj_token() {
+  local host="$1" ref="$2" service="com.archfill.fj" token
+  if [[ -z "$FJ_REFRESH" ]]; then
+    if [[ "$OSTYPE" == darwin* ]]; then
+      token="$(security find-generic-password -s "$service" -a "$host" -w 2>/dev/null)"
+    elif (( $+commands[secret-tool] )); then
+      token="$(secret-tool lookup service "$service" host "$host" 2>/dev/null)"
+    fi
+    [[ -n "$token" ]] && { print -r -- "$token"; return 0; }
+  fi
+
+  token="$(op read "$ref")" || { print -u2 "fj: 1Password から $ref を読めませんでした"; return 1; }
+  if [[ "$OSTYPE" == darwin* ]]; then
+    print -r -- "add-generic-password -U -s $service -a $host -l \"Forgejo fj ($host)\" -w $token" |
+      security -i >/dev/null 2>&1 || print -u2 "fj: Keychain への保存に失敗しました"
+  elif (( $+commands[secret-tool] )); then
+    print -rn -- "$token" | secret-tool store --label="Forgejo fj ($host)" service "$service" host "$host" ||
+      print -u2 "fj: Secret Service への保存に失敗しました"
+  fi
+  print -r -- "$token"
+}
+
 # fj (forgejo-cli) はトークンを keys.json に平文で持ち、環境変数で渡す手段がない。
-# 実行中だけ 1Password から読んだトークンを keys.json に入れ、終了時に消す。
+# 実行中だけトークンを keys.json に入れ、終了時に消す。トークンの正本は 1Password で、
+# 毎回の承認を避けるため OS の鍵置き場 (macOS Keychain / Linux Secret Service) に写して読む。
+# トークンを作り直したら FJ_REFRESH=1 fj ... で 1Password から取り直す。
 # use-ssh などトークン以外の設定は keys.json にそのまま残る。
 # remote は ssh://…:2222 なので、その host:port を API の host へ alias する。
 function fj() {
@@ -39,7 +65,7 @@ function fj() {
   local keys="$dir/keys.json"
 
   local token
-  token="$(op read "$ref")" || { print -u2 "fj: 1Password から $ref を読めませんでした"; return 1; }
+  token="$(_fj_token "$host" "$ref")" || return 1
 
   (
     umask 077
