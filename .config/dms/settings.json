@@ -144,7 +144,6 @@
         "memUsage",
         "notificationButton",
         "battery",
-        "idleInhibitor",
         {
           "id": "controlCenterButton",
           "enabled": true,
@@ -153,7 +152,7 @@
         }
       ],
       "spacing": 4,
-      "innerPadding": 4,
+      "innerPadding": 2,
       "barInsetPadding": -1,
       "bottomGap": 0,
       "transparency": 1,
@@ -197,7 +196,8 @@
       "hoverPopouts": false,
       "hoverPopoutDelay": 150,
       "followInterfaceStyle": true,
-      "widgetFollowInterfaceStyle": true
+      "widgetFollowInterfaceStyle": true,
+      "island": true
     }
   ],
   "builtInPluginSettings": {
@@ -209,7 +209,7 @@
     }
   },
   "configVersion": 42,
-  "radiusStrength": 38,
+  "radiusStrength": 50,
   "dockConfigs": [
     {
       "id": "dock",
@@ -285,5 +285,6 @@
   ],
   "dmsWindowsFloatingSeeded": [
     "niri"
-  ]
+  ],
+  "enableFprint": true
 }
