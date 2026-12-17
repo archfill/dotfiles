@@ -13,39 +13,40 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" = {
-    device = "/dev/disk/by-uuid/c2907dab-e7c8-49f6-be8d-196d25106e49";
-    fsType = "ext4";
+    device = "/dev/disk/by-uuid/abb924bb-f690-447d-bda3-d90300066c36";
+    fsType = "btrfs";
+    options = [ "subvol=@root" "compress=zstd" "ssd" "discard=async" ];
   };
 
   fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/4843-FC1D";
+    device = "/dev/disk/by-uuid/7A3C-51E2";
     fsType = "vfat";
     options = [ "fmask=0077" "dmask=0077" ];
   };
 
   fileSystems."/home" = {
-    device = "/dev/disk/by-uuid/aefbb78f-7c99-47b8-a590-70cc7f82c0db";
+    device = "/dev/disk/by-uuid/abb924bb-f690-447d-bda3-d90300066c36";
     fsType = "btrfs";
     options = [ "subvol=@home" "compress=zstd" "ssd" "discard=async" ];
   };
 
   fileSystems."/nix" = {
-    device = "/dev/disk/by-uuid/aefbb78f-7c99-47b8-a590-70cc7f82c0db";
+    device = "/dev/disk/by-uuid/abb924bb-f690-447d-bda3-d90300066c36";
     fsType = "btrfs";
     options = [ "subvol=@nix" "compress=zstd" "ssd" "discard=async" ];
   };
 
   fileSystems."/tmp" = {
-    device = "/dev/disk/by-uuid/aefbb78f-7c99-47b8-a590-70cc7f82c0db";
+    device = "/dev/disk/by-uuid/abb924bb-f690-447d-bda3-d90300066c36";
     fsType = "btrfs";
     options = [ "subvol=@tmp" "compress=zstd" "ssd" "discard=async" ];
   };
 
-  # NVMe 上の Windows C: を縮小して作った LLM モデル置き場 (localllm-strata)
+  # LLM モデル置き場 (localllm-strata)。圧縮は @models の property で無効にしている
   fileSystems."/mnt/models" = {
-    device = "/dev/disk/by-uuid/089b50bf-082c-4477-9cfe-abca6cde1a33";
-    fsType = "ext4";
-    options = [ "noatime" "nofail" ];
+    device = "/dev/disk/by-uuid/abb924bb-f690-447d-bda3-d90300066c36";
+    fsType = "btrfs";
+    options = [ "subvol=@models" "noatime" "nofail" ];
   };
 
   swapDevices = [ ];
