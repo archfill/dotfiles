@@ -44,9 +44,18 @@ in
       efiInstallAsRemovable = true;
       gfxmodeEfi = "1024x768";
       default = "saved";
-      useOSProber = true;
+      # os-prober の項目は必ず一番下になるので使わず、Windows は extraEntries に書いて 2 番目に置く
+      useOSProber = false;
       extraEntries = ''
         if [ "$grub_platform" = "efi" ]; then
+          # 0877-0B74 は Windows (SATA SSD) の ESP
+          menuentry "Windows" --class windows --class os {
+            savedefault
+            insmod part_gpt
+            insmod fat
+            search --no-floppy --fs-uuid --set=root 0877-0B74
+            chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+          }
           menuentry "UEFI Firmware Settings" {
             fwsetup
           }
