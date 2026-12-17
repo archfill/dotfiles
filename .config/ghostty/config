@@ -98,6 +98,8 @@ mouse-scroll-multiplier = 2
 # ==========================================
 # 改行の追加（便利）
 keybind = shift+enter=text:\n
+# 既定の toggle_fullscreen を外し、Ctrl+Enter を Claude Code などのアプリに渡す
+keybind = ctrl+enter=unbind
 # フォントサイズ調整（よく使われる）
 keybind = ctrl+plus=increase_font_size:1
 keybind = ctrl+minus=decrease_font_size:1
