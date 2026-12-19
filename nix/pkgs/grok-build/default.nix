@@ -21,8 +21,8 @@ let
   # `make grok-build-update`, so other systems may lag behind.
   sources = {
     "aarch64-darwin" = {
-      version = "1.0.106";
-      hash = "sha256-Pue6JOPBuCUogtXM1OMMOw0MJFUnJm+BRHobog6ArkI=";
+      version = "1.0.116";
+      hash = "sha256-+aYbsoDU+ZlQVZhv8x1/gC/Uh31l/UCC4SqYyH1uCA8=";
     };
     "x86_64-linux" = {
       version = "1.0.116";
