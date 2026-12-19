@@ -48,6 +48,9 @@ in
     # Google 公式の Gemini デスクトップアプリ (自動更新)。
     # cask "gemini" は MacPaw の重複ファイル削除ツールで別物
     "google-gemini"
+
+    # ゲーム。本体の更新とゲームの管理は Steam 自身に任せる
+    "steam"
   ];
 
   # Time Machine のパス除外 (SkipPaths) を、Storage の git 領域のビルド・依存ディレクトリに
