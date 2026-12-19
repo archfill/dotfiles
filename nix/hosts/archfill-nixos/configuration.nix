@@ -7,15 +7,6 @@ let
       "--enable-wayland-ime=true"
     ];
   };
-
-  llamaCppCuda = pkgs.llama-cpp.override {
-    cudaSupport = true;
-    cudaPackages = pkgs.cudaPackages // {
-      flags = pkgs.cudaPackages.flags // {
-        cmakeCudaArchitecturesString = "75;89";
-      };
-    };
-  };
 in
 {
   imports = [
@@ -182,7 +173,6 @@ in
     jdk17
     jdk21
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
-    llamaCppCuda
     vscode
     zed-editor
     pciutils
