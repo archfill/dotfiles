@@ -21,6 +21,13 @@ in
   # 作者配布の tap は非公式なので trusted = true が必要 (darwin-system.nix 参照)。
   homebrew.taps = [
     { name = "kot149/tap"; trusted = true; }
+    { name = "incoai/tap"; trusted = true; }
+  ];
+
+  # CLI は Nix で管理する方針の例外。Splash (ローカル LLM サーバー、`muse-mac` から使う) は
+  # nixpkgs に無く、作者の tap で配られている。宣言しないと cleanup で消される。
+  homebrew.brews = [
+    "incoai/tap/splash"
   ];
 
   homebrew.casks = [
