@@ -58,6 +58,8 @@ in
 
     # ゲーム。本体の更新とゲームの管理は Steam 自身に任せる
     "steam"
+    # ゲームストリーミングのクライアント (Sunshine 等が動く別マシンの画面を受信する)
+    "moonlight"
   ];
 
   # Time Machine のパス除外 (SkipPaths) を、Storage の git 領域のビルド・依存ディレクトリに
