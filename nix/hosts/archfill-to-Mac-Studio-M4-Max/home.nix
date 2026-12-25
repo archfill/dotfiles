@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   asimov = pkgs.callPackage ../../pkgs/asimov { };
@@ -49,6 +49,10 @@ in
   # mounts を書くと既定 (ホーム) が置き換わるのでホームも並べる。
   # mutableSettings: colima が書き出した colima.yaml にこの差分だけ上書きする。
   services.colima.profiles.default = {
+    # ログイン時には起動しない。コンテナを使わない間も空の VM が常駐するため (2026-12-25)。
+    # 使うときは `colima start default`、止めるときは `colima stop default`。
+    # CI 用の `ci` は doze が別に起動・停止する。
+    isService = lib.mkForce false;
     mutableSettings = true;
     settings.mounts = [
       { location = config.home.homeDirectory; writable = true; }
