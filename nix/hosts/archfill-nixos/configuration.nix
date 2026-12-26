@@ -1,4 +1,4 @@
-{ inputs, pkgs, config, ... }:
+{ pkgs, config, ... }:
 
 let
   googleChromeWayland = pkgs.google-chrome.override {
@@ -172,7 +172,6 @@ in
     jdk8
     jdk17
     jdk21
-    inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     vscode
     zed-editor
     pciutils

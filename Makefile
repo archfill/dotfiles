@@ -145,7 +145,7 @@ NIX_UPDATE_DEPS := claude-update codex-update cursor-agent-update grok-build-upd
 ifneq "$(NH_TARGET)" "darwin"
 NIX_UPDATE_DEPS := $(NIX_UPDATE_DEPS) chatgpt-update claude-desktop-update
 endif
-NIX_UPDATE_INPUTS := nixpkgs nix-darwin home-manager neovim-nightly-overlay herdr
+NIX_UPDATE_INPUTS := nixpkgs nix-darwin home-manager neovim-nightly-overlay
 NIX_UPDATE_ARGS := $(foreach input,$(NIX_UPDATE_INPUTS),--update-input $(input))
 
 nix-rebuild: ## Nix flake を反映 (nh で OS 自動判定)
