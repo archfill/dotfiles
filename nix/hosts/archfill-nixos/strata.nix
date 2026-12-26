@@ -4,20 +4,21 @@
 # ops/strata/run-server.sh、ダッシュボードは同リポジトリの ops/strata-switch にある。ここは unit と polkit の定義だけを持つ。
 # リポジトリは /home/archfill/git/strata に置く前提。元の例とその説明は hosts/archfill-nixos/nixos-strata.nix.example。
 #
-# - strata-gyro_m: 起動時に自動で立ち上がる（既定。2026-12-22 から。Qwen4 は報告に中国語が混ざるため。2026-12-10〜21 は qwen4_gsqpar、2026-12-09 は qwen4_gsq（512K）、2026-12-07〜08 は qwen4_abl、2026-12-06 は qwen4_mlfix、2026-11-15〜12-05 は gyro_m、2026-10-24〜11-15 は gyro_m_abl）。strata-qwen4_gsqpar: 手動（wantedBy なし。qwen4_gsqpar は GSQ-RCO IQ3_XXS の並列版（256K・"parallel": 2）。2026-11-15 に iq2_xs、2026-12-08 に iq3_s、2026-12-22 に qwen4_mlfix・qwen4_abl・qwen4_gsq を廃止）。2 つは互いに conflicts。
+# - strata-gyro_m: 手動（wantedBy なし。2026-12-22〜26 は起動時の既定。Qwen4 は報告に中国語が混ざるため。2026-12-10〜21 は qwen4_gsqpar、2026-12-09 は qwen4_gsq（512K）、2026-12-07〜08 は qwen4_abl、2026-12-06 は qwen4_mlfix、2026-11-15〜12-05 は gyro_m、2026-10-24〜11-15 は gyro_m_abl）。strata-qwen4_gsqpar: 手動（wantedBy なし。qwen4_gsqpar は GSQ-RCO IQ3_XXS の並列版（256K・"parallel": 2）。2026-11-15 に iq2_xs、2026-12-08 に iq3_s、2026-12-22 に qwen4_mlfix・qwen4_abl・qwen4_gsq を廃止）。strata-* は互いに conflicts。
+# - strata-nemochonk: 起動時に自動で立ち上がる（既定。2026-12-27 から。NemoChonk-Nano-95B）。
 # - strata-switch: モデル切替ダッシュボード。Tailscale IP:8081。起動時に自動で立ち上がる（2026-12-06 から。Qwen4 の 2 つが加わり切替が増えたため。2026-10-20〜12-05 は手動）。事前に `bash ops/strata-switch/build.sh` で build/strata-switch/bin/strata-switch を作る。
-#   systemctl の start/stop は下の polkit ルール（strata-gyro_m / qwen4_gsqpar の start・stop のみ）で許可する。
+#   systemctl の start/stop は下の polkit ルール（strata-gyro_m / qwen4_gsqpar / nemochonk の start・stop のみ）で許可する。
 # - 確認: `systemctl status strata-gyro_m` / `systemctl status strata-switch` / `journalctl -u strata-gyro_m -f`。
 # - 前提: /mnt/models のマウントは ./hardware.nix、API キーは /mnt/models/qwen-work/strata.env（STRATA_API_KEY=...、権限600、git 管理外）。
 { config, lib, pkgs, ... }:
 
 let
   repo = "/home/archfill/git/strata";
-  sizes = [ "gyro_m" "qwen4_gsqpar" ];
-  limits = { gyro_m = "57G"; qwen4_gsqpar = "61G"; };
+  sizes = [ "gyro_m" "qwen4_gsqpar" "nemochonk" ];
+  limits = { gyro_m = "57G"; qwen4_gsqpar = "61G"; nemochonk = "57G"; };
   mkService = size: {
-    description = "Strata ${if lib.hasPrefix "qwen4" size then "Qwen4-35B-A3B" else "Qwen3.8-Flash-Next"} ${size} (OpenAI/Anthropic API on Tailscale)";
-    wantedBy = lib.optional (size == "gyro_m") "multi-user.target";
+    description = "Strata ${if size == "nemochonk" then "NemoChonk-Nano-95B" else if lib.hasPrefix "qwen4" size then "Qwen4-35B-A3B" else "Qwen3.8-Flash-Next"} ${size} (OpenAI/Anthropic API on Tailscale)";
+    wantedBy = lib.optional (size == "nemochonk") "multi-user.target";
     conflicts = map (s: "strata-${s}.service") (lib.filter (s: s != size) sizes);
     after = [ "network-online.target" "tailscaled.service" ];
     wants = [ "network-online.target" "tailscaled.service" ];
@@ -113,7 +114,7 @@ in
     polkit.addRule(function(action, subject) {
       if (subject.user == "archfill" &&
           action.id == "org.freedesktop.systemd1.manage-units" &&
-          /^strata-(gyro_m|qwen4_gsqpar)\.service$/.test(action.lookup("unit")) &&
+          /^strata-(gyro_m|qwen4_gsqpar|nemochonk)\.service$/.test(action.lookup("unit")) &&
           (action.lookup("verb") == "start" || action.lookup("verb") == "stop")) {
         return polkit.Result.YES;
       }
