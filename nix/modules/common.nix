@@ -187,7 +187,12 @@ in
                     # 利用。SSO / SSO+role / 通常 access key 全て対応。
     stripe-cli      # Stripe CLI (~/.config/stripe/config.toml で設定
                     # 済み、業務で利用)
-    firebase-tools  # Firebase CLI。Hosting / Functions / Firestore 等を管理。
+    # Firebase CLI。Hosting / Functions / Firestore 等を管理。
+    # 依存の re2 が Node 26 でビルドできないため Node 24 に固定する。
+    # flake.lock の nixpkgs に NixOS/nixpkgs#607099 が入ったら override を外す。
+    (firebase-tools.override {
+      buildNpmPackage = buildNpmPackage.override { nodejs = nodejs_24; };
+    })
 
     # ─── Mobile / Flutter ────────────────────────────────────────────
     fvm             # Flutter Version Management (Dart 製)。プロジェクト
