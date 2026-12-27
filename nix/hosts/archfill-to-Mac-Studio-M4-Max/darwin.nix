@@ -48,9 +48,9 @@ in
     "kot149/tap/zmk-battery-center"
 
     # Meta Quest をバーチャルディスプレイとして使う Mac 側アプリ。
-    # cask 名・pkg 名は旧称 Remote Desktop のまま (bundle ID は com.meta.virtualdesktop)。
+    # cask 名は Homebrew で仮想ディスプレイ用へ改名済み。
     # ヘッドセットと同じネットワーク (5/6GHz 推奨) で接続する
-    "meta-quest-remote-desktop"
+    "meta-quest-virtual-display"
 
     # Google 公式の Gemini デスクトップアプリ (自動更新)。
     # cask "gemini" は MacPaw の重複ファイル削除ツールで別物

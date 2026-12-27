@@ -116,8 +116,8 @@ in
       # AI
       "chatgpt"
       "antigravity"
-      # Cursor IDE (The X Subscription に使用枠が含まれる)
-      "cursor"
+      # Grok Build / Cursor IDE (The X Subscription に使用枠が含まれる)
+      "grok-build-app"
       # ランチャー / ウィンドウ管理 / 常駐ユーティリティ
       "alfred"
       "rectangle"
