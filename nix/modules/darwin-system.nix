@@ -27,6 +27,21 @@ in
   # ─── プラットフォーム ─────────────────────────────────────────────
   nixpkgs.hostPlatform = "aarch64-darwin";
 
+  # nixpkgs unstable の gfxstream 0.1.2 は、最近の Darwin Clang で
+  # IOSurfaceRef * surface が IOSurfaceRef に渡せずビルドに失敗する
+  # (NixOS/nixpkgs#607201)。上流の修正が入るまで、macOSに限って暫定的に
+  # 宣言を直す。Colima / krunkit の依存関係にも同じ overlay が適用される。
+  nixpkgs.overlays = [
+    (_final: prev: {
+      gfxstream = prev.gfxstream.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace host/gl/glestranslator/EGL/MacNative.m \
+            --replace-fail 'IOSurfaceRef* surface = (IOSurfaceRef*)iosurface;' 'IOSurfaceRef surface = (IOSurfaceRef)iosurface;'
+        '';
+      });
+    })
+  ];
+
   # Google 公式 CLI は Nixpkgs 上で unfree 扱いのため、対象だけ許可
   nixpkgs.config.allowUnfreePredicate = pkg:
     pkgs.lib.getName pkg == "android-cli"
