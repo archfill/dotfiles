@@ -19,11 +19,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    ax = {
-      url = "github:yusukebe/ax";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nixos-hardware.url = "github:NixOS/nixos-hardware";
 
     disko = {
@@ -100,6 +95,7 @@
       # claude-desktop は公式 apt リポジトリの Linux .deb を展開した GUI アプリとして固定する。
       # gh は Nix store の絶対パスを Git credential helper に残さない wrapper を使う。
       # nsc は Namespace 公式 CLI の release を固定する (nixpkgs の nsc は NATS の別ツール)。
+      # ax は GitHub release の prebuilt binary を固定し、ソース + bun2nix / Zig のビルドを避ける。
       packages = nixpkgs.lib.genAttrs
         [ "aarch64-darwin" "x86_64-linux" "aarch64-linux" ]
         (system:
@@ -128,6 +124,7 @@
               grok-build = pkgs.callPackage ./pkgs/grok-build { };
               cursor-agent = pkgs.callPackage ./pkgs/cursor-agent { };
               nsc = pkgs.callPackage ./pkgs/nsc { };
+              ax = pkgs.callPackage ./pkgs/ax { };
             }
             // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
               chatgpt = pkgs.callPackage ./pkgs/chatgpt { };

@@ -85,7 +85,7 @@ in
     # テキスト層の無い PDF の OCR。既定の全言語データは約 1GiB あるため絞る
     (tesseract.override { enableLanguages = [ "eng" "jpn" ]; })
     yt-dlp           # YouTube 字幕
-    inputs.ax.packages.${pkgs.stdenv.hostPlatform.system}.default  # HTML → markdown
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.ax  # HTML → markdown (GitHub release prebuilt)
 
     # Media
     ffmpeg           # 音声・動画の変換と組み立て

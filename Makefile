@@ -12,6 +12,7 @@
 	grok-build-update grok-build-bump \
 	origin-update origin-bump \
 	pi-update pi-bump \
+	ax-update ax-bump \
 	chatgpt-update claude-desktop-update \
 	rebuild diff rebuild-bootloader \
 	hyprland-status monitors monitors-auto monitors-single monitors-dual \
@@ -138,10 +139,10 @@ NIX_FLAKE_REF := $(NIX_FLAKE)$(HASH)$(NIX_ATTR)
 endif
 NH_TARGET := $(shell uname -s | grep -qi darwin && echo darwin || ([ -e /etc/NIXOS ] && echo os || echo home))
 # update script は上流バージョンが未変更ならスキップし、変更があった時だけ
-# 公式配布物 (origin / grok-build / cursor-agent は prebuilt tarball、
+# 公式配布物 (ax / origin / grok-build / cursor-agent は prebuilt tarball、
 # chatgpt / claude-desktop は .deb) を再取得する。
 # chatgpt / claude-desktop は Linux 専用パッケージなので macOS では更新しない。
-NIX_UPDATE_DEPS := claude-update codex-update cursor-agent-update grok-build-update origin-update pi-update
+NIX_UPDATE_DEPS := ax-update claude-update codex-update cursor-agent-update grok-build-update origin-update pi-update
 ifneq "$(NH_TARGET)" "darwin"
 NIX_UPDATE_DEPS := $(NIX_UPDATE_DEPS) chatgpt-update claude-desktop-update
 endif
@@ -161,7 +162,7 @@ nix-diff: ## 次の switch で何が変わるかを表示 (適用しない)
 nix-clean: ## 古い generation を 5 世代残して掃除
 	nh clean all --keep 5
 
-nix-update: $(NIX_UPDATE_DEPS) ## AI CLI と flake.lock を更新してから switch
+nix-update: $(NIX_UPDATE_DEPS) ## AI CLI / Ax と flake.lock を更新してから switch
 	nh $(NH_TARGET) switch $(NIX_UPDATE_ARGS) $(NIX_FLAKE_REF)
 
 # エージェント専用 Mac mini: CLI 配備は darwin switch と独立。
@@ -196,6 +197,11 @@ pi-update: ## Pi coding agent の最新 release を取得して Nix package 定�
 	@bash ./bin/pi-update.sh $(VERSION)
 
 pi-bump: pi-update ## Alias (usage: make pi-bump VERSION=0.84.2)
+
+ax-update: ## Ax の最新 GitHub release を Nix package 定義へ反映
+	@bash ./bin/ax-update.sh $(VERSION)
+
+ax-bump: ax-update ## Alias (usage: make ax-bump VERSION=0.1.26)
 
 cursor-agent-update: ## Cursor CLI の最新版を Nix package 定義へ反映
 	@bash ./bin/cursor-agent-update.sh $(VERSION)
