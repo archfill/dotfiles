@@ -204,7 +204,7 @@ in
     # `agy` コマンドを提供する。認証情報は初回起動時に設定する。
     antigravity-cli
 
-  ] ++ lib.optionals pkgs.stdenv.isLinux [
+  ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     # Rust crates のリンク時に必要な cc を提供。macOS は Xcode の clang
     # (/usr/bin/cc) を使う (gcc が cc を上書きすると SDK のライブラリが見えない)
     gcc
