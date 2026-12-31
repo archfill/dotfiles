@@ -17,7 +17,7 @@ config.hyper = { "ctrl", "cmd", "alt", "shift" }
 -- Add new apps here: { key = "x", app = "AppName" }
 -- Optional: position = "right" | "left" | "maximize" (applied on first launch only)
 config.appLaunchers = {
-	{ key = "e", app = "Ghostty", position = "left" },
+	{ key = "e", app = "Rovehelm", position = "left" },
 	-- Examples:
 	-- { key = "b", app = "Arc" },
 	-- { key = "t", app = "WezTerm", position = "left" },

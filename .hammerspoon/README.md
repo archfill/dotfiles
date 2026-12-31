@@ -41,7 +41,7 @@ Hammerspoonは、Luaスクリプトを使用してmacOSを自動化するツー�
 ```lua
 -- 設定をデータとして定義
 local appLaunchers = {
-    { key = "e", app = "Ghostty" },
+    { key = "e", app = "Rovehelm" },
     { key = "b", app = "Arc" },
 }
 
@@ -283,7 +283,7 @@ local wifi = hs.wifi.currentNetwork()
 | キー | 機能 | モジュール |
 |------|------|-----------|
 | **アプリ起動** |||
-| Hyper + E | Ghostty 起動/非表示 | apps |
+| Hyper + E | Rovehelm 起動/非表示 | apps |
 | **ウィンドウスイッチャー** |||
 | Hyper + C | ウィンドウ切替 (UI表示) | apps |
 | Hyper + W | FZF ウィンドウスイッチャー | fzf |
@@ -337,7 +337,7 @@ dアニメストアの再生ポップアップを、Cursorや他のアクティ�
 ```lua
 -- アプリランチャー追加
 config.appLaunchers = {
-    { key = "e", app = "Ghostty" },
+    { key = "e", app = "Rovehelm" },
     { key = "b", app = "Arc" },  -- 追加
 }
 
