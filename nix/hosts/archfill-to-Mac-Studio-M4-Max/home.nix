@@ -4,6 +4,7 @@ let
   asimov = pkgs.callPackage ../../pkgs/asimov { };
   strataMac = pkgs.callPackage ../../pkgs/strata-mac { };
   museMac = pkgs.callPackage ../../pkgs/muse-mac { };
+  xsh = pkgs.callPackage ../../pkgs/xsh { };
 in
 
 # archfill-to-Mac-Studio-M4-Max の home-manager エントリ。
@@ -19,6 +20,9 @@ in
     # Time Machine から外付けの git リポジトリ内のビルド成果物
     # (node_modules / target / .venv 等) を除外する。
     asimov
+
+    # X (Twitter) を Cookie 認証で読む CLI。ログインは `xsh auth login --browser chrome`。
+    xsh
 
     # ─── ローカル LLM ─────────────────────────────────────────────
     # llama.cpp (Metal 有効)。llama-server / llama-cli 等を提供する。
