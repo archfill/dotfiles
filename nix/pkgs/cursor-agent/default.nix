@@ -32,8 +32,8 @@ let
   # `make cursor-agent-update`, so other systems may lag behind.
   sources = {
     "aarch64-darwin" = {
-      version = "2026.12.23-045d656";
-      hash = "sha256-m8bZqZ/ncQFRdaGY3C/XJ9XXguvBLLG0ZCrToux0GJo=";
+      version = "2026.12.29-c9d2c23";
+      hash = "sha256-sbzLnnP0Dtr2jnyT/semg9NSfg/QIGDMHnejhFknCXE=";
     };
     "x86_64-darwin" = {
       version = "2026.10.16-e3cb207";
